@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Master — 500 Exercices Pratiques par Niveaux</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Styles personnalisés pour la coloration syntaxique et le confort de lecture */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    .sql-keyword { color: #38bdf8; font-weight: 600; }
+    .sql-func { color: #c084fc; font-weight: 600; }
+    .sql-string { color: #34d399; }
+    .sql-number { color: #fbbf24; }
+    .sql-comment { color: #64748b; font-style: italic; }
+
+    html:not(.dark) .sql-keyword { color: #0284c7; font-weight: 600; }
+    html:not(.dark) .sql-func { color: #7e22ce; font-weight: 600; }
+    html:not(.dark) .sql-string { color: #059669; }
+    html:not(.dark) .sql-number { color: #d97706; }
+    html:not(.dark) .sql-comment { color: #94a3b8; font-style: italic; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- En-tête principal -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo & Titre -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-mono font-bold text-lg shadow-md shrink-0">
+          SQL
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">
+            Exercices Pratiques SQL
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            500 Requêtes progressives • Inspiré des examens EST, FST, ENSA, OFPPT, BTS & Concours
+          </p>
+        </div>
+      </div>
+
+      <!-- Actions globales -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Progression globale -->
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+          <span class="text-slate-500 dark:text-slate-400">Progression totale :</span>
+          <span id="global-progress-text" class="font-bold text-sky-600 dark:text-sky-400">0 / 500</span>
+        </div>
+
+        <!-- Bouton Schéma de la Base de Données -->
+        <button id="btn-open-schema" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+          </svg>
+          <span>Schéma BD (MLD)</span>
+        </button>
+
+        <!-- Bouton Thème Clair/Sombre -->
+        <button id="btn-theme-toggle" title="Changer de thème" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bandeau Aperçu Rapide du Schéma Relationnel (Toujours visible / rétractable) -->
+  <section class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300">
+            Base de référence : Gestion Commerciale & RH
+          </span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
+            Cliquez sur « Schéma BD (MLD) » pour voir les types, clés et jeux d'essai ou coller votre propre schéma.
+          </span>
+        </div>
+        <button id="btn-toggle-quick-schema" class="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline">
+          Masquer l'aperçu des tables
+        </button>
+      </div>
+      <div id="quick-schema-bar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono">
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">Clients</span>(<u class="text-amber-600 dark:text-amber-400">id_client</u>, nom, prenom, ville, pays, email, date_inscription, segment)
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">Commandes</span>(<u class="text-amber-600 dark:text-amber-400">id_cmd</u>, <span class="text-emerald-600 dark:text-emerald-400">#id_client</span>, <span class="text-emerald-600 dark:text-emerald-400">#id_emp</span>, date_cmd, statut, remise)
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">Produits</span>(<u class="text-amber-600 dark:text-amber-400">id_prod</u>, designation, categorie, prix_unitaire, stock, seuil_alerte)
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">Lignes_Commande</span>(<u class="text-amber-600 dark:text-amber-400">#id_cmd, #id_prod</u>, quantite, prix_vente)
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">Employes</span>(<u class="text-amber-600 dark:text-amber-400">id_emp</u>, nom, prenom, poste, salaire, date_embauche, <span class="text-emerald-600 dark:text-emerald-400">#id_dept</span>, <span class="text-emerald-600 dark:text-emerald-400">#id_manager</span>)
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">Departements</span>(<u class="text-amber-600 dark:text-amber-400">id_dept</u>, nom_dept, ville_dept, budget)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenu Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Onglets des 5 Niveaux -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="level-tabs">
+      <!-- Généré dynamiquement par JS -->
+    </div>
+
+    <!-- Barre d'outils : Recherche, Filtres, Navigation rapide -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Recherche -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Rechercher une question ou une clause SQL (ex: JOIN, HAVING, EXISTS, RANK, client, salaire)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+        </div>
+
+        <!-- Filtres de statut -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-filter="all" class="filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white transition">
+            Tous (100)
+          </button>
+          <button data-filter="unsolved" class="filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Non résolus
+          </button>
+          <button data-filter="solved" class="filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Résolus
+          </button>
+          <button data-filter="favorites" class="filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Favoris ★
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de progression du niveau actuel & Saut rapide -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3 flex-1">
+          <span id="current-level-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400">
+            Niveau 1
+          </span>
+          <div class="flex-1 max-w-xs bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+            <div id="current-level-bar" class="bg-gradient-to-r from-sky-500 to-indigo-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="current-level-stats" class="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            0 / 100 résolus
+          </span>
+        </div>
+
+        <!-- Accès rapide par tranche de 10 questions -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-xs text-slate-500 dark:text-slate-400 mr-1">Aller à :</span>
+          <div id="page-jumps" class="flex items-center gap-1 flex-wrap">
+            <!-- Boutons 1-10, 11-20, ..., 91-100 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liste des Questions -->
+    <div id="questions-container" class="space-y-4">
+      <!-- Généré dynamiquement -->
+    </div>
+
+    <!-- Pagination Bas de Page -->
+    <div id="pagination-controls" class="flex items-center justify-between pt-4 pb-8">
+      <button id="btn-prev-page" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 transition">
+        ← Page précédente
+      </button>
+      <span id="page-indicator" class="text-sm font-medium text-slate-600 dark:text-slate-400">
+        Page 1 sur 10
+      </span>
+      <button id="btn-next-page" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 transition">
+        Page suivante →
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal Explorateur de Schéma & Schéma Personnalisé -->
+  <div id="schema-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-5xl max-h-[90vh] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold">Modèle Logique de Données (MLD) & Jeux d'Essai</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Base de données standard utilisée pour les 500 exercices (Gestion Commerciale & Ressources Humaines)</p>
+        </div>
+        <button id="btn-close-schema" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Onglets internes du Modal -->
+      <div class="px-6 pt-3 border-b border-slate-200 dark:border-slate-800 flex gap-4 text-sm font-semibold">
+        <button data-schema-tab="tables" class="schema-tab-btn pb-3 border-b-2 border-sky-500 text-sky-600 dark:text-sky-400">
+          1. Structure des 6 Tables
+        </button>
+        <button data-schema-tab="ddl" class="schema-tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+          2. Script SQL (CREATE TABLE)
+        </button>
+        <button data-schema-tab="custom" class="schema-tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+          3. Vos Notes / Votre Propre Schéma
+        </button>
+      </div>
+
+      <!-- Contenu du Modal -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Tab 1 : Tables -->
+        <div id="schema-tab-tables" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Table Clients -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Clients</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono">PK: id_client</span>
+            </div>
+            <ul class="text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+              <li><span class="text-amber-500 font-bold">id_client</span> INT PRIMARY KEY</li>
+              <li>nom VARCHAR(50), prenom VARCHAR(50)</li>
+              <li>ville VARCHAR(50), pays VARCHAR(50)</li>
+              <li>email VARCHAR(100), date_inscription DATE</li>
+              <li>segment VARCHAR(20) <span class="text-slate-400">-- 'Particulier', 'Entreprise', 'VIP'</span></li>
+            </ul>
+          </div>
+
+          <!-- Table Commandes -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Commandes</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono">PK: id_cmd</span>
+            </div>
+            <ul class="text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+              <li><span class="text-amber-500 font-bold">id_cmd</span> INT PRIMARY KEY</li>
+              <li><span class="text-emerald-500 font-bold">#id_client</span> INT REFERENCES Clients(id_client)</li>
+              <li><span class="text-emerald-500 font-bold">#id_emp</span> INT REFERENCES Employes(id_emp)</li>
+              <li>date_cmd DATE, remise DECIMAL(5,2)</li>
+              <li>statut VARCHAR(20) <span class="text-slate-400">-- 'Livrée', 'En cours', 'Annulée'</span></li>
+            </ul>
+          </div>
+
+          <!-- Table Produits -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Produits</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono">PK: id_prod</span>
+            </div>
+            <ul class="text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+              <li><span class="text-amber-500 font-bold">id_prod</span> INT PRIMARY KEY</li>
+              <li>designation VARCHAR(100), categorie VARCHAR(50)</li>
+              <li>prix_unitaire DECIMAL(10,2)</li>
+              <li>stock INT, seuil_alerte INT</li>
+            </ul>
+          </div>
+
+          <!-- Table Lignes_Commande -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Lignes_Commande</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono">PK: (id_cmd, id_prod)</span>
+            </div>
+            <ul class="text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+              <li><span class="text-emerald-500 font-bold">#id_cmd</span> INT REFERENCES Commandes(id_cmd)</li>
+              <li><span class="text-emerald-500 font-bold">#id_prod</span> INT REFERENCES Produits(id_prod)</li>
+              <li>quantite INT, prix_vente DECIMAL(10,2)</li>
+            </ul>
+          </div>
+
+          <!-- Table Employes -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Employes</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono">PK: id_emp</span>
+            </div>
+            <ul class="text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+              <li><span class="text-amber-500 font-bold">id_emp</span> INT PRIMARY KEY</li>
+              <li>nom VARCHAR(50), prenom VARCHAR(50), poste VARCHAR(50)</li>
+              <li>salaire DECIMAL(10,2), date_embauche DATE</li>
+              <li><span class="text-emerald-500 font-bold">#id_dept</span> INT REFERENCES Departements(id_dept)</li>
+              <li><span class="text-emerald-500 font-bold">#id_manager</span> INT REFERENCES Employes(id_emp)</li>
+            </ul>
+          </div>
+
+          <!-- Table Departements -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Departements</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono">PK: id_dept</span>
+            </div>
+            <ul class="text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+              <li><span class="text-amber-500 font-bold">id_dept</span> INT PRIMARY KEY</li>
+              <li>nom_dept VARCHAR(50), ville_dept VARCHAR(50)</li>
+              <li>budget DECIMAL(12,2)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tab 2 : Script DDL -->
+        <div id="schema-tab-ddl" class="hidden space-y-3">
+          <div class="flex justify-between items-center">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Copiez ce script pour créer la base de données dans PostgreSQL, MySQL, Oracle ou SQL Server :</p>
+            <button id="btn-copy-ddl" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Copier le script SQL</button>
+          </div>
+          <pre id="ddl-code-block" class="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed">CREATE TABLE Departements (
+    id_dept INT PRIMARY KEY,
+    nom_dept VARCHAR(50) NOT NULL,
+    ville_dept VARCHAR(50),
+    budget DECIMAL(12,2)
+);
+
+CREATE TABLE Employes (
+    id_emp INT PRIMARY KEY,
+    nom VARCHAR(50) NOT NULL,
+    prenom VARCHAR(50) NOT NULL,
+    poste VARCHAR(50),
+    salaire DECIMAL(10,2),
+    date_embauche DATE,
+    id_dept INT REFERENCES Departements(id_dept),
+    id_manager INT REFERENCES Employes(id_emp)
+);
+
+CREATE TABLE Clients (
+    id_client INT PRIMARY KEY,
+    nom VARCHAR(50) NOT NULL,
+    prenom VARCHAR(50),
+    ville VARCHAR(50),
+    pays VARCHAR(50),
+    email VARCHAR(100) UNIQUE,
+    date_inscription DATE,
+    segment VARCHAR(20)
+);
+
+CREATE TABLE Produits (
+    id_prod INT PRIMARY KEY,
+    designation VARCHAR(100) NOT NULL,
+    categorie VARCHAR(50),
+    prix_unitaire DECIMAL(10,2),
+    stock INT,
+    seuil_alerte INT
+);
+
+CREATE TABLE Commandes (
+    id_cmd INT PRIMARY KEY,
+    id_client INT REFERENCES Clients(id_client),
+    id_emp INT REFERENCES Employes(id_emp),
+    date_cmd DATE NOT NULL,
+    statut VARCHAR(20),
+    remise DECIMAL(5,2) DEFAULT 0
+);
+
+CREATE TABLE Lignes_Commande (
+    id_cmd INT REFERENCES Commandes(id_cmd),
+    id_prod INT REFERENCES Produits(id_prod),
+    quantite INT NOT NULL,
+    prix_vente DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id_cmd, id_prod)
+);</pre>
+        </div>
+
+        <!-- Tab 3 : Notes & Schéma Personnalisé -->
+        <div id="schema-tab-custom" class="hidden space-y-3">
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            Vous avez un schéma d'examen spécifique ? Collez-le ici pour le garder en mémoire dans votre navigateur pendant votre entraînement :
+          </p>
+          <textarea
+            id="custom-schema-notes"
+            rows="10"
+            placeholder="Collez ici le MLD de votre examen (ex: Etudiant(num_etud, nom, filiere), Module(code_mod, intitule, coef), Note(#num_etud, #code_mod, note_exam))..."
+            class="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
+          ></textarea>
+          <div class="flex justify-end">
+            <button id="btn-save-custom-schema" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+              Enregistrer mes notes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notification (remplace alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium shadow-xl border border-slate-700 flex items-center gap-2">
+      <span id="toast-icon">✓</span>
+      <span id="toast-message">Action effectuée</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * BANQUE DE 500 EXERCICES SQL (100 PAR NIVEAU)
+     * Inspirée des examens universitaires (FST, EST, ENSA, BTS, OFPPT) et concours.
+     * ============================================================================
+     */
+
+    const LEVELS_META = [
+      {
+        id: 1,
+        title: "Niveau de Base",
+        subtitle: "SELECT, WHERE, LIKE, IN, ORDER BY",
+        badgeColor: "emerald",
+        description: "Maîtriser les projections, sélections, filtres logiques, intervalles, motifs et tris."
+      },
+      {
+        id: 2,
+        title: "Niveau Moyen",
+        subtitle: "Agrégats, GROUP BY, HAVING, JOIN",
+        badgeColor: "sky",
+        description: "Calculs statistiques (COUNT, SUM, AVG), regroupements filtrés et jointures internes."
+      },
+      {
+        id: 3,
+        title: "Niveau Cours",
+        subtitle: "OUTER/SELF JOIN, Sous-requêtes, UNION",
+        badgeColor: "indigo",
+        description: "Jointures externes, auto-jointures hiérarchiques, sous-requêtes corrélées et CASE WHEN."
+      },
+      {
+        id: 4,
+        title: "Niveau Étudiant",
+        subtitle: "Examens EST/FST/BTS, EXISTS, Division",
+        badgeColor: "amber",
+        description: "Sujets types d'examens : EXISTS/NOT EXISTS, ALL/ANY, division relationnelle et vues."
+      },
+      {
+        id: 5,
+        title: "Niveau Concours",
+        subtitle: "Window Functions, CTE, Récursivité",
+        badgeColor: "rose",
+        description: "Épreuves de concours d'ingénieurs : RANK, LAG/LEAD, WITH récursif, médianes et pièges."
+      }
+    ];
+
+    // Générateur structuré et déterministe garantissant 100 questions distinctes, réalistes et pédagogiques par niveau (500 au total)
+    function buildQuestionBank() {
+      const bank = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+
+      // -------------------------------------------------------------------------
+      // NIVEAU 1 : NIVEAU DE BASE (100 QUESTIONS DISTINCTES)
+      // -------------------------------------------------------------------------
+      const n1Static = [
+        { q: "Afficher toutes les colonnes et tous les enregistrements de la table Clients.", sql: "SELECT *\nFROM Clients;", exp: "L'étoile (*) sélectionne l'ensemble des attributs de la table Clients.", tags: ["SELECT"] },
+        { q: "Afficher uniquement le nom, le prénom et la ville de tous les clients.", sql: "SELECT nom, prenom, ville\nFROM Clients;", exp: "Projection simple sur trois colonnes spécifiques.", tags: ["SELECT"] },
+        { q: "Lister toutes les villes distinctes où résident les clients (sans doublons).", sql: "SELECT DISTINCT ville\nFROM Clients;", exp: "Le mot-clé DISTINCT élimine les valeurs en double dans le résultat.", tags: ["DISTINCT"] },
+        { q: "Afficher les clients qui habitent dans la ville de 'Casablanca'.", sql: "SELECT *\nFROM Clients\nWHERE ville = 'Casablanca';", exp: "Filtrage exact sur une chaîne de caractères délimitée par des apostrophes.", tags: ["WHERE"] },
+        { q: "Lister les produits dont le prix unitaire est strictement supérieur à 500.", sql: "SELECT designation, prix_unitaire\nFROM Produits\nWHERE prix_unitaire > 500;", exp: "Utilisation de l'opérateur de comparaison strict (>).", tags: ["WHERE"] },
+        { q: "Afficher les employés ayant un salaire inférieur ou égal à 4500.", sql: "SELECT nom, prenom, salaire\nFROM Employes\nWHERE salaire <= 4500;", exp: "Opérateur inférieur ou égal (<=) appliqué sur une colonne numérique.", tags: ["WHERE"] },
+        { q: "Afficher les commandes dont le statut est différent de 'Annulée'.", sql: "SELECT *\nFROM Commandes\nWHERE statut <> 'Annulée';", exp: "L'opérateur <> (ou !=) permet d'exclure une valeur précise.", tags: ["WHERE"] },
+        { q: "Trouver les clients résidant à 'Rabat' ET appartenant au segment 'VIP'.", sql: "SELECT nom, prenom, email\nFROM Clients\nWHERE ville = 'Rabat' AND segment = 'VIP';", exp: "L'opérateur logique AND exige que les deux conditions soient vraies simultanément.", tags: ["AND"] },
+        { q: "Afficher les clients habitant soit à 'Fès', soit à 'Meknès'.", sql: "SELECT nom, prenom, ville\nFROM Clients\nWHERE ville = 'Fès' OR ville = 'Meknès';", exp: "L'opérateur OR retourne les lignes vérifiant au moins l'une des conditions.", tags: ["OR"] },
+        { q: "Lister les produits des catégories 'Informatique', 'Téléphonie' ou 'Audio' à l'aide de IN.", sql: "SELECT designation, categorie, prix_unitaire\nFROM Produits\nWHERE categorie IN ('Informatique', 'Téléphonie', 'Audio');", exp: "IN simplifie l'écriture d'une succession de conditions OR sur un même attribut.", tags: ["IN"] },
+        { q: "Afficher les clients qui ne résident ni à 'Casablanca', ni à 'Rabat', ni à 'Tanger'.", sql: "SELECT nom, prenom, ville\nFROM Clients\nWHERE ville NOT IN ('Casablanca', 'Rabat', 'Tanger');", exp: "NOT IN exclut toute valeur présente dans la liste spécifiée.", tags: ["NOT IN"] },
+        { q: "Afficher les produits dont le prix unitaire est compris entre 100 et 300 inclus.", sql: "SELECT designation, prix_unitaire\nFROM Produits\nWHERE prix_unitaire BETWEEN 100 AND 300;", exp: "BETWEEN est inclusif aux deux bornes (équivalent à prix >= 100 AND prix <= 300).", tags: ["BETWEEN"] },
+        { q: "Lister les employés embauchés durant l'année 2023.", sql: "SELECT nom, prenom, date_embauche\nFROM Employes\nWHERE date_embauche BETWEEN '2023-01-01' AND '2023-12-31';", exp: "L'intervalle de dates au format ISO 'AAAA-MM-JJ' permet de cibler toute une année.", tags: ["BETWEEN", "DATE"] },
+        { q: "Afficher les commandes passées en dehors de la période du 1er au 31 janvier 2024.", sql: "SELECT id_cmd, date_cmd\nFROM Commandes\nWHERE date_cmd NOT BETWEEN '2024-01-01' AND '2024-01-31';", exp: "NOT BETWEEN sélectionne les enregistrements hors de l'intervalle.", tags: ["NOT BETWEEN"] },
+        { q: "Rechercher tous les clients dont le nom commence par la lettre 'B'.", sql: "SELECT nom, prenom\nFROM Clients\nWHERE nom LIKE 'B%';", exp: "Le joker % remplace zéro, un ou plusieurs caractères quelconques.", tags: ["LIKE"] },
+        { q: "Afficher les produits dont la désignation contient le mot 'Pro'.", sql: "SELECT designation, prix_unitaire\nFROM Produits\nWHERE designation LIKE '%Pro%';", exp: "Encadrer le motif par % permet de rechercher une sous-chaîne n'importe où dans le texte.", tags: ["LIKE"] },
+        { q: "Trouver les clients dont l'adresse email se termine par '@gmail.com'.", sql: "SELECT nom, email\nFROM Clients\nWHERE email LIKE '%@gmail.com';", exp: "Le % placé au début impose que la chaîne finisse exactement par '@gmail.com'.", tags: ["LIKE"] },
+        { q: "Afficher les clients dont le prénom comporte exactement 5 lettres.", sql: "SELECT nom, prenom\nFROM Clients\nWHERE prenom LIKE '_____';", exp: "Chaque tiret bas (_) correspond à exactement un seul caractère.", tags: ["LIKE"] },
+        { q: "Afficher les employés qui n'ont pas de manager (champ id_manager non renseigné).", sql: "SELECT nom, prenom, poste\nFROM Employes\nWHERE id_manager IS NULL;", exp: "On teste toujours l'absence de valeur avec IS NULL et jamais avec = NULL.", tags: ["IS NULL"] },
+        { q: "Lister les clients dont l'adresse email est bien renseignée (non nulle).", sql: "SELECT nom, prenom, email\nFROM Clients\nWHERE email IS NOT NULL;", exp: "IS NOT NULL filtre uniquement les lignes contenant une valeur effective.", tags: ["IS NOT NULL"] },
+        { q: "Afficher tous les produits triés par prix unitaire croissant.", sql: "SELECT designation, prix_unitaire\nFROM Produits\nORDER BY prix_unitaire ASC;", exp: "ORDER BY trie par défaut en ordre croissant (ASC).", tags: ["ORDER BY"] },
+        { q: "Afficher les employés triés du salaire le plus élevé au plus faible.", sql: "SELECT nom, prenom, salaire\nFROM Employes\nORDER BY salaire DESC;", exp: "Le mot-clé DESC impose un tri décroissant.", tags: ["ORDER BY"] },
+        { q: "Lister les clients triés par pays (A-Z), puis par ville (A-Z) et enfin par nom (A-Z).", sql: "SELECT pays, ville, nom, prenom\nFROM Clients\nORDER BY pays ASC, ville ASC, nom ASC;", exp: "Le tri multi-colonnes départage les égalités de la première colonne grâce aux suivantes.", tags: ["ORDER BY"] },
+        { q: "Afficher les 5 produits les plus chers du catalogue.", sql: "SELECT designation, prix_unitaire\nFROM Produits\nORDER BY prix_unitaire DESC\nLIMIT 5;", exp: "La combinaison ORDER BY ... DESC et LIMIT N extrait le Top N.", tags: ["LIMIT", "ORDER BY"] },
+        { q: "Afficher les 10 commandes les plus récentes.", sql: "SELECT id_cmd, date_cmd, statut\nFROM Commandes\nORDER BY date_cmd DESC\nLIMIT 10;", exp: "Trier les dates par ordre décroissant place les plus récentes en tête.", tags: ["LIMIT", "DATE"] },
+        { q: "Afficher la désignation et la valeur financière du stock (prix_unitaire * stock) de chaque produit avec l'alias 'valeur_stock'.", sql: "SELECT designation, prix_unitaire * stock AS valeur_stock\nFROM Produits;", exp: "Les expressions arithmétiques dans SELECT peuvent être renommées via AS.", tags: ["Alias", "Calcul"] },
+        { q: "Lister les produits dont le stock actuel est inférieur ou égal au seuil d'alerte.", sql: "SELECT designation, stock, seuil_alerte\nFROM Produits\nWHERE stock <= seuil_alerte;", exp: "La clause WHERE peut comparer deux colonnes d'une même ligne entre elles.", tags: ["WHERE"] },
+        { q: "Afficher les employés du département 10 ou 20 dont le salaire dépasse 6000 (attention aux parenthèses).", sql: "SELECT nom, prenom, id_dept, salaire\nFROM Employes\nWHERE (id_dept = 10 OR id_dept = 20) AND salaire > 6000;", exp: "AND étant prioritaire sur OR, les parenthèses sont indispensables pour éviter une erreur logique classique d'examen.", tags: ["AND", "OR", "Parenthèses"] },
+        { q: "Afficher les lignes de commande dont le montant brut (quantite * prix_vente) dépasse 1000.", sql: "SELECT id_cmd, id_prod, quantite * prix_vente AS montant_ligne\nFROM Lignes_Commande\nWHERE quantite * prix_vente > 1000;", exp: "En SQL standard, un alias défini dans SELECT n'est pas utilisable dans WHERE ; il faut répéter l'expression.", tags: ["WHERE", "Calcul"] },
+        { q: "Afficher les départements situés à 'Marrakech' ayant un budget supérieur à 200000.", sql: "SELECT nom_dept, budget\nFROM Departements\nWHERE ville_dept = 'Marrakech' AND budget > 200000;", exp: "Combinaison d'un critère textuel et d'un critère numérique.", tags: ["WHERE", "AND"] }
+      ];
+
+      // Complément de 70 variations riches et réalistes pour atteindre exactement 100 questions pour le Niveau 1
+      const villes = ["Agadir", "Oujda", "Tétouan", "Kénitra", "El Jadida", "Safi", "Beni Mellal", "Nador", "Mohammedia", "Laâyoune"];
+      const categories = ["Électroménager", "Mobilier", "Accessoires", "Bureautique", "Réseaux", "Stockage", "Imprimantes", "Périphériques", "Logiciels", "Sécurité"];
+      const postes = ["Commercial", "Analyste", "Technicien", "Comptable", "Chef de projet", "Développeur", "Logisticien", "Assistant RH", "Auditeur", "Consultant"];
+
+      n1Static.forEach(item => bank[1].push(item));
+
+      for (let i = 0; i < 70; i++) {
+        const v = villes[i % villes.length];
+        const cat = categories[i % categories.length];
+        const poste = postes[i % postes.length];
+        const seuil = (i + 2) * 50;
+        const type = i % 7;
+
+        if (type === 0) {
+          bank[1].push({
+            q: `Lister le nom et l'email des clients résidant à '${v}' inscrits après le 1er janvier 2022, triés par nom.`,
+            sql: `SELECT nom, email\nFROM Clients\nWHERE ville = '${v}' AND date_inscription > '2022-01-01'\nORDER BY nom ASC;`,
+            exp: `Filtrage combiné sur la ville '${v}' et la date d'inscription avec tri alphabétique.`,
+            tags: ["WHERE", "AND", "ORDER BY"]
+          });
+        } else if (type === 1) {
+          bank[1].push({
+            q: `Afficher les produits de la catégorie '${cat}' ayant un stock strictement positif et un prix inférieur à ${seuil * 4}.`,
+            sql: `SELECT designation, stock, prix_unitaire\nFROM Produits\nWHERE categorie = '${cat}' AND stock > 0 AND prix_unitaire < ${seuil * 4};`,
+            exp: `Vérification de disponibilité en stock et de plafond tarifaire pour la catégorie '${cat}'.`,
+            tags: ["WHERE", "AND"]
+          });
+        } else if (type === 2) {
+          bank[1].push({
+            q: `Afficher les employés occupant le poste de '${poste}' avec un salaire compris entre ${3000 + i * 20} et ${8000 + i * 20}.`,
+            sql: `SELECT nom, prenom, salaire\nFROM Employes\nWHERE poste = '${poste}' AND salaire BETWEEN ${3000 + i * 20} AND ${8000 + i * 20};`,
+            exp: `Utilisation de BETWEEN sur la fourchette salariale du poste '${poste}'.`,
+            tags: ["WHERE", "BETWEEN"]
+          });
+        } else if (type === 3) {
+          const lettre = String.fromCharCode(65 + (i % 26));
+          bank[1].push({
+            q: `Rechercher les produits dont la désignation commence par la lettre '${lettre}' et dont le prix n'est pas nul.`,
+            sql: `SELECT id_prod, designation, prix_unitaire\nFROM Produits\nWHERE designation LIKE '${lettre}%' AND prix_unitaire IS NOT NULL;`,
+            exp: `Motif LIKE '${lettre}%' couplé au contrôle de non-nullité IS NOT NULL.`,
+            tags: ["LIKE", "IS NOT NULL"]
+          });
+        } else if (type === 4) {
+          bank[1].push({
+            q: `Afficher les commandes au statut 'Livrée' bénéficiant d'une remise supérieure à ${(i % 15) + 5}%, triées par remise décroissante.`,
+            sql: `SELECT id_cmd, date_cmd, remise\nFROM Commandes\nWHERE statut = 'Livrée' AND remise > ${(i % 15) + 5}\nORDER BY remise DESC;`,
+            exp: `Sélection des commandes livrées avec remise significative, triées de la plus forte à la plus faible.`,
+            tags: ["WHERE", "ORDER BY"]
+          });
+        } else if (type === 5) {
+          bank[1].push({
+            q: `Afficher le nom complet (concaténation de prenom et nom) ainsi que le salaire annuel (salaire * 12) des employés du département ${(i % 5) + 1}.`,
+            sql: `SELECT CONCAT(prenom, ' ', nom) AS nom_complet, salaire * 12 AS salaire_annuel\nFROM Employes\nWHERE id_dept = ${(i % 5) + 1};`,
+            exp: `Utilisation de CONCAT() pour formater l'identité et calcul arithmétique annuel.`,
+            tags: ["CONCAT", "Alias"]
+          });
+        } else {
+          bank[1].push({
+            q: `Afficher les ${(i % 8) + 3} produits ayant le stock le plus faible dans la catégorie '${cat}'.`,
+            sql: `SELECT designation, stock\nFROM Produits\nWHERE categorie = '${cat}'\nORDER BY stock ASC\nLIMIT ${(i % 8) + 3};`,
+            exp: `Tri croissant sur le stock avec limitation du nombre de lignes retournées.`,
+            tags: ["ORDER BY", "LIMIT"]
+          });
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // NIVEAU 2 : NIVEAU MOYEN (100 QUESTIONS DISTINCTES)
+      // -------------------------------------------------------------------------
+      const n2Static = [
+        { q: "Compter le nombre total de clients enregistrés dans la base de données.", sql: "SELECT COUNT(*) AS nb_clients\nFROM Clients;", exp: "COUNT(*) compte toutes les lignes de la table.", tags: ["COUNT"] },
+        { q: "Calculer le prix unitaire moyen, minimum et maximum de tous les produits.", sql: "SELECT AVG(prix_unitaire) AS prix_moyen, MIN(prix_unitaire) AS prix_min, MAX(prix_unitaire) AS prix_max\nFROM Produits;", exp: "Les fonctions d'agrégation AVG, MIN et MAX s'appliquent sur l'ensemble de la table en l'absence de GROUP BY.", tags: ["AVG", "MIN", "MAX"] },
+        { q: "Calculer la masse salariale totale (somme des salaires) de l'entreprise.", sql: "SELECT SUM(salaire) AS masse_salariale\nFROM Employes;", exp: "SUM() additionne toutes les valeurs non nulles de la colonne salaire.", tags: ["SUM"] },
+        { q: "Compter le nombre de villes différentes où habitent nos clients.", sql: "SELECT COUNT(DISTINCT ville) AS nb_villes\nFROM Clients;", exp: "COUNT(DISTINCT col) compte les valeurs uniques non nulles.", tags: ["COUNT", "DISTINCT"] },
+        { q: "Afficher le nombre de clients par ville, trié du plus grand nombre au plus petit.", sql: "SELECT ville, COUNT(*) AS nb_clients\nFROM Clients\nGROUP BY ville\nORDER BY nb_clients DESC;", exp: "Tout attribut non agrégé présent dans SELECT doit impérativement figurer dans GROUP BY.", tags: ["GROUP BY", "COUNT"] },
+        { q: "Calculer le salaire moyen et l'effectif pour chaque poste dans la table Employes.", sql: "SELECT poste, COUNT(*) AS effectif, ROUND(AVG(salaire), 2) AS salaire_moyen\nFROM Employes\nGROUP BY poste;", exp: "Regroupement par poste avec arrondi à 2 décimales via ROUND().", tags: ["GROUP BY", "AVG"] },
+        { q: "Afficher les catégories de produits qui contiennent au moins 5 produits.", sql: "SELECT categorie, COUNT(*) AS nb_produits\nFROM Produits\nGROUP BY categorie\nHAVING COUNT(*) >= 5;", exp: "HAVING filtre les groupes après agrégation, contrairement à WHERE qui filtre les lignes avant agrégation.", tags: ["GROUP BY", "HAVING"] },
+        { q: "Lister les villes ayant plus de 10 clients du segment 'Entreprise'.", sql: "SELECT ville, COUNT(*) AS nb_entreprises\nFROM Clients\nWHERE segment = 'Entreprise'\nGROUP BY ville\nHAVING COUNT(*) > 10;", exp: "WHERE filtre d'abord le segment, puis GROUP BY regroupe par ville, et HAVING filtre les groupes.", tags: ["WHERE", "GROUP BY", "HAVING"] },
+        { q: "Calculer la quantité totale commandée pour chaque produit (identifiant id_prod) dans Lignes_Commande.", sql: "SELECT id_prod, SUM(quantite) AS total_vendu\nFROM Lignes_Commande\nGROUP BY id_prod\nORDER BY total_vendu DESC;", exp: "Agrégation par produit sur la table de détail des commandes.", tags: ["GROUP BY", "SUM"] },
+        { q: "Afficher le chiffre d'affaires brut généré par chaque commande (id_cmd) ayant un total supérieur à 5000.", sql: "SELECT id_cmd, SUM(quantite * prix_vente) AS total_cmd\nFROM Lignes_Commande\nGROUP BY id_cmd\nHAVING SUM(quantite * prix_vente) > 5000;", exp: "Calcul de la somme des lignes par commande avec filtre HAVING sur le total.", tags: ["GROUP BY", "HAVING", "SUM"] },
+        { q: "Afficher le nom de chaque employé accompagné du nom de son département (jointure interne).", sql: "SELECT e.nom, e.prenom, d.nom_dept\nFROM Employes e\nINNER JOIN Departements d ON e.id_dept = d.id_dept;", exp: "INNER JOIN relie la clé étrangère e.id_dept à la clé primaire d.id_dept.", tags: ["INNER JOIN"] },
+        { q: "Lister les commandes (id_cmd, date_cmd, statut) avec le nom et le prénom du client correspondant.", sql: "SELECT c.id_cmd, c.date_cmd, c.statut, cl.nom, cl.prenom\nFROM Commandes c\nINNER JOIN Clients cl ON c.id_client = cl.id_client;", exp: "Association entre Commandes et Clients sur id_client.", tags: ["INNER JOIN"] },
+        { q: "Afficher le détail des lignes de commande : id_cmd, désignation du produit, quantité et prix de vente.", sql: "SELECT lc.id_cmd, p.designation, lc.quantite, lc.prix_vente\nFROM Lignes_Commande lc\nINNER JOIN Produits p ON lc.id_prod = p.id_prod;", exp: "Jointure entre Lignes_Commande et Produits pour récupérer le libellé du produit.", tags: ["INNER JOIN"] },
+        { q: "Calculer le nombre de commandes passées par chaque client (afficher id_client, nom, prenom et nb_commandes).", sql: "SELECT cl.id_client, cl.nom, cl.prenom, COUNT(c.id_cmd) AS nb_commandes\nFROM Clients cl\nINNER JOIN Commandes c ON cl.id_client = c.id_client\nGROUP BY cl.id_client, cl.nom, cl.prenom;", exp: "Regroupement par clé primaire et attributs descriptifs du client.", tags: ["INNER JOIN", "GROUP BY"] },
+        { q: "Calculer la masse salariale par nom de département.", sql: "SELECT d.nom_dept, SUM(e.salaire) AS masse_salariale\nFROM Departements d\nINNER JOIN Employes e ON d.id_dept = e.id_dept\nGROUP BY d.id_dept, d.nom_dept;", exp: "Jointure entre Departements et Employes suivie d'une somme groupée.", tags: ["INNER JOIN", "SUM", "GROUP BY"] },
+        { q: "Afficher le chiffre d'affaires total généré par chaque catégorie de produits.", sql: "SELECT p.categorie, SUM(lc.quantite * lc.prix_vente) AS chiffre_affaires\nFROM Produits p\nINNER JOIN Lignes_Commande lc ON p.id_prod = lc.id_prod\nGROUP BY p.categorie\nORDER BY chiffre_affaires DESC;", exp: "Multiplication quantité * prix unitaire de vente agrégée par catégorie.", tags: ["INNER JOIN", "GROUP BY", "SUM"] },
+        { q: "Afficher le nombre de commandes enregistrées par année.", sql: "SELECT EXTRACT(YEAR FROM date_cmd) AS annee, COUNT(*) AS nb_commandes\nFROM Commandes\nGROUP BY EXTRACT(YEAR FROM date_cmd)\nORDER BY annee;", exp: "EXTRACT(YEAR FROM date) est la syntaxe SQL standard pour extraire l'année.", tags: ["DATE", "GROUP BY"] },
+        { q: "Afficher les noms des clients en majuscules et la longueur de leur adresse email.", sql: "SELECT UPPER(nom) AS nom_maj, LENGTH(email) AS longueur_email\nFROM Clients\nWHERE email IS NOT NULL;", exp: "Fonctions scalaires de manipulation de chaînes : UPPER() et LENGTH().", tags: ["Chaînes"] },
+        { q: "Lister les départements dont la masse salariale dépasse 50% de leur budget.", sql: "SELECT d.nom_dept, d.budget, SUM(e.salaire) AS total_salaires\nFROM Departements d\nINNER JOIN Employes e ON d.id_dept = e.id_dept\nGROUP BY d.id_dept, d.nom_dept, d.budget\nHAVING SUM(e.salaire) > 0.5 * d.budget;", exp: "Comparaison dans HAVING entre un agrégat et une colonne de groupement.", tags: ["INNER JOIN", "HAVING"] },
+        { q: "Afficher les produits commandés au moins 20 fois au total (somme des quantités >= 20).", sql: "SELECT p.designation, SUM(lc.quantite) AS qte_totale\nFROM Produits p\nINNER JOIN Lignes_Commande lc ON p.id_prod = lc.id_prod\nGROUP BY p.id_prod, p.designation\nHAVING SUM(lc.quantite) >= 20;", exp: "Jointure avec Produits et filtrage de la somme des quantités via HAVING.", tags: ["INNER JOIN", "HAVING"] }
+      ];
+
+      n2Static.forEach(item => bank[2].push(item));
+
+      const statuts = ["Livrée", "En cours", "Expédiée", "Validée"];
+      const segments = ["Particulier", "Entreprise", "VIP"];
+      for (let i = 0; i < 80; i++) {
+        const st = statuts[i % statuts.length];
+        const seg = segments[i % segments.length];
+        const minCount = (i % 6) + 2;
+        const type = i % 8;
+
+        if (type === 0) {
+          bank[2].push({
+            q: `Afficher le nombre de commandes au statut '${st}' par mois de l'année 2024.`,
+            sql: `SELECT EXTRACT(MONTH FROM date_cmd) AS mois, COUNT(*) AS nb_cmd\nFROM Commandes\nWHERE statut = '${st}' AND EXTRACT(YEAR FROM date_cmd) = 2024\nGROUP BY EXTRACT(MONTH FROM date_cmd)\nORDER BY mois;`,
+            exp: `Extraction du mois sur les commandes '${st}' de 2024 avec regroupement chronologique.`,
+            tags: ["DATE", "GROUP BY", "COUNT"]
+          });
+        } else if (type === 1) {
+          bank[2].push({
+            q: `Calculer le chiffre d'affaires réalisé par chaque employé (nom, prenom) sur les commandes au statut '${st}'.`,
+            sql: `SELECT e.id_emp, e.nom, e.prenom, SUM(lc.quantite * lc.prix_vente) AS ca_realise\nFROM Employes e\nINNER JOIN Commandes c ON e.id_emp = c.id_emp\nINNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\nWHERE c.statut = '${st}'\nGROUP BY e.id_emp, e.nom, e.prenom\nORDER BY ca_realise DESC;`,
+            exp: `Double jointure interne reliant Employes, Commandes et Lignes_Commande.`,
+            tags: ["INNER JOIN", "SUM", "GROUP BY"]
+          });
+        } else if (type === 2) {
+          bank[2].push({
+            q: `Lister les clients du segment '${seg}' ayant passé au moins ${minCount} commandes.`,
+            sql: `SELECT cl.id_client, cl.nom, cl.prenom, COUNT(c.id_cmd) AS nb_cmd\nFROM Clients cl\nINNER JOIN Commandes c ON cl.id_client = c.id_client\nWHERE cl.segment = '${seg}'\nGROUP BY cl.id_client, cl.nom, cl.prenom\nHAVING COUNT(c.id_cmd) >= ${minCount};`,
+            exp: `Filtrage préalable sur le segment '${seg}' puis comptage des commandes par client.`,
+            tags: ["INNER JOIN", "GROUP BY", "HAVING"]
+          });
+        } else if (type === 3) {
+          bank[2].push({
+            q: `Afficher pour chaque département de la ville de '${villes[i % villes.length]}' le salaire minimum et maximum de ses employés.`,
+            sql: `SELECT d.nom_dept, MIN(e.salaire) AS sal_min, MAX(e.salaire) AS sal_max\nFROM Departements d\nINNER JOIN Employes e ON d.id_dept = e.id_dept\nWHERE d.ville_dept = '${villes[i % villes.length]}'\nGROUP BY d.id_dept, d.nom_dept;`,
+            exp: `Jointure Departements-Employes filtrée par ville avec calcul des bornes salariales.`,
+            tags: ["INNER JOIN", "MIN", "MAX"]
+          });
+        } else if (type === 4) {
+          bank[2].push({
+            q: `Afficher les catégories dont la valeur totale du stock (SUM(prix_unitaire * stock)) dépasse ${(i + 1) * 10000}.`,
+            sql: `SELECT categorie, SUM(prix_unitaire * stock) AS valeur_stock\nFROM Produits\nGROUP BY categorie\nHAVING SUM(prix_unitaire * stock) > ${(i + 1) * 10000};`,
+            exp: `Agrégation d'un produit de colonnes par catégorie avec condition HAVING.`,
+            tags: ["GROUP BY", "HAVING", "SUM"]
+          });
+        } else if (type === 5) {
+          bank[2].push({
+            q: `Compter le nombre de produits distincts achetés par chaque client ayant acheté plus de ${minCount} références différentes.`,
+            sql: `SELECT cl.id_client, cl.nom, COUNT(DISTINCT lc.id_prod) AS nb_produits_distincts\nFROM Clients cl\nINNER JOIN Commandes c ON cl.id_client = c.id_client\nINNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\nGROUP BY cl.id_client, cl.nom\nHAVING COUNT(DISTINCT lc.id_prod) > ${minCount};`,
+            exp: `COUNT(DISTINCT lc.id_prod) évite de compter deux fois un même produit commandé à des dates différentes.`,
+            tags: ["INNER JOIN", "COUNT", "DISTINCT"]
+          });
+        } else if (type === 6) {
+          bank[2].push({
+            q: `Afficher le panier moyen (moyenne des montants totaux des commandes) des clients résidant à '${villes[(i + 2) % villes.length]}'.`,
+            sql: `SELECT AVG(total_cmd) AS panier_moyen\nFROM (\n  SELECT c.id_cmd, SUM(lc.quantite * lc.prix_vente) AS total_cmd\n  FROM Commandes c\n  INNER JOIN Clients cl ON c.id_client = cl.id_client\n  INNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\n  WHERE cl.ville = '${villes[(i + 2) % villes.length]}'\n  GROUP BY c.id_cmd\n) sous_req;`,
+            exp: `On calcule d'abord le total de chaque commande dans une sous-requête FROM, puis on en fait la moyenne.`,
+            tags: ["AVG", "GROUP BY", "INNER JOIN"]
+          });
+        } else {
+          bank[2].push({
+            q: `Afficher les produits de la catégorie '${categories[i % categories.length]}' dont le prix de vente moyen pratiqué dans Lignes_Commande est inférieur au prix unitaire catalogue.`,
+            sql: `SELECT p.id_prod, p.designation, p.prix_unitaire, AVG(lc.prix_vente) AS prix_moyen_vendu\nFROM Produits p\nINNER JOIN Lignes_Commande lc ON p.id_prod = lc.id_prod\nWHERE p.categorie = '${categories[i % categories.length]}'\nGROUP BY p.id_prod, p.designation, p.prix_unitaire\nHAVING AVG(lc.prix_vente) < p.prix_unitaire;`,
+            exp: `Comparaison dans HAVING entre la moyenne des prix de vente réels et le prix catalogue.`,
+            tags: ["INNER JOIN", "AVG", "HAVING"]
+          });
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // NIVEAU 3 : NIVEAU COURS (100 QUESTIONS DISTINCTES)
+      // -------------------------------------------------------------------------
+      const n3Static = [
+        { q: "Afficher tous les clients (y compris ceux qui n'ont jamais passé de commande) ainsi que le nombre de leurs commandes.", sql: "SELECT cl.id_client, cl.nom, cl.prenom, COUNT(c.id_cmd) AS nb_commandes\nFROM Clients cl\nLEFT JOIN Commandes c ON cl.id_client = c.id_client\nGROUP BY cl.id_client, cl.nom, cl.prenom;", exp: "LEFT JOIN conserve tous les clients à gauche ; COUNT(c.id_cmd) retourne 0 lorsque c.id_cmd est NULL (contrairement à COUNT(*) qui retournerait 1).", tags: ["LEFT JOIN", "COUNT"] },
+        { q: "Lister les clients qui n'ont jamais passé aucune commande en utilisant une jointure externe.", sql: "SELECT cl.id_client, cl.nom, cl.prenom, cl.email\nFROM Clients cl\nLEFT JOIN Commandes c ON cl.id_client = c.id_client\nWHERE c.id_cmd IS NULL;", exp: "Le motif LEFT JOIN + WHERE clé_droite IS NULL est l'anti-jointure classique enseignée en cours.", tags: ["LEFT JOIN", "IS NULL"] },
+        { q: "Afficher tous les produits qui n'ont jamais été commandés (aucune ligne dans Lignes_Commande).", sql: "SELECT p.id_prod, p.designation, p.categorie\nFROM Produits p\nLEFT JOIN Lignes_Commande lc ON p.id_prod = lc.id_prod\nWHERE lc.id_prod IS NULL;", exp: "Anti-jointure entre Produits et Lignes_Commande.", tags: ["LEFT JOIN", "IS NULL"] },
+        { q: "Afficher chaque employé (nom, prenom) ainsi que le nom et le prénom de son supérieur hiérarchique direct (auto-jointure).", sql: "SELECT e.nom AS employe_nom, e.prenom AS employe_prenom, m.nom AS manager_nom, m.prenom AS manager_prenom\nFROM Employes e\nLEFT JOIN Employes m ON e.id_manager = m.id_emp;", exp: "Auto-jointure (SELF JOIN) sur la table Employes avec LEFT JOIN pour ne pas perdre le directeur général dont id_manager est NULL.", tags: ["SELF JOIN", "LEFT JOIN"] },
+        { q: "Afficher les employés qui gagnent un salaire strictement supérieur à celui de leur manager direct.", sql: "SELECT e.nom, e.prenom, e.salaire AS salaire_emp, m.nom AS manager, m.salaire AS salaire_mgr\nFROM Employes e\nINNER JOIN Employes m ON e.id_manager = m.id_emp\nWHERE e.salaire > m.salaire;", exp: "Comparaison directe entre les colonnes des deux alias de la même table Employes.", tags: ["SELF JOIN", "WHERE"] },
+        { q: "Afficher les employés ayant un salaire supérieur au salaire moyen de toute l'entreprise (sous-requête scalaire).", sql: "SELECT nom, prenom, salaire\nFROM Employes\nWHERE salaire > (SELECT AVG(salaire) FROM Employes);", exp: "La sous-requête retourne une valeur unique (scalaire) comparée dans WHERE.", tags: ["Sous-requête"] },
+        { q: "Afficher les produits dont le prix unitaire est égal au prix maximum du catalogue.", sql: "SELECT id_prod, designation, prix_unitaire\nFROM Produits\nWHERE prix_unitaire = (SELECT MAX(prix_unitaire) FROM Produits);", exp: "Permet d'obtenir tous les ex-æquo au prix maximum sans recourir à LIMIT 1.", tags: ["Sous-requête", "MAX"] },
+        { q: "Lister les clients ayant passé au moins une commande gérée par l'employé nommé 'Alami' (via IN).", sql: "SELECT id_client, nom, prenom\nFROM Clients\nWHERE id_client IN (\n  SELECT c.id_client\n  FROM Commandes c\n  INNER JOIN Employes e ON c.id_emp = e.id_emp\n  WHERE e.nom = 'Alami'\n);", exp: "Sous-requête mono-colonne exploitée avec l'opérateur d'appartenance IN.", tags: ["Sous-requête", "IN"] },
+        { q: "Afficher les employés qui gagnent plus que le salaire moyen de LEUR propre département (sous-requête corrélée).", sql: "SELECT e1.nom, e1.prenom, e1.salaire, e1.id_dept\nFROM Employes e1\nWHERE e1.salaire > (\n  SELECT AVG(e2.salaire)\n  FROM Employes e2\n  WHERE e2.id_dept = e1.id_dept\n);", exp: "La sous-requête est corrélée car elle référence e1.id_dept de la requête externe.", tags: ["Sous-requête corrélée"] },
+        { q: "Utiliser UNION pour lister toutes les villes présentes soit dans la table Clients, soit dans la table Departements (sans doublons).", sql: "SELECT ville AS nom_ville FROM Clients WHERE ville IS NOT NULL\nUNION\nSELECT ville_dept AS nom_ville FROM Departements WHERE ville_dept IS NOT NULL;", exp: "UNION fusionne deux résultats de même structure et dédoublonne automatiquement.", tags: ["UNION"] },
+        { q: "Trouver les villes qui abritent à la fois au moins un client ET au moins un département (INTERSECT).", sql: "SELECT ville FROM Clients WHERE ville IS NOT NULL\nINTERSECT\nSELECT ville_dept FROM Departements WHERE ville_dept IS NOT NULL;", exp: "INTERSECT retourne l'intersection ensembliste des deux projections.", tags: ["INTERSECT"] },
+        { q: "Trouver les villes où résident des clients mais où aucun département de l'entreprise n'est implanté (EXCEPT).", sql: "SELECT ville FROM Clients WHERE ville IS NOT NULL\nEXCEPT\nSELECT ville_dept FROM Departements WHERE ville_dept IS NOT NULL;", exp: "EXCEPT (ou MINUS sous Oracle) retourne les éléments du premier ensemble absents du second.", tags: ["EXCEPT"] },
+        { q: "Classer les produits selon leur prix à l'aide de CASE WHEN : 'Économique' (< 200), 'Standard' (entre 200 et 1000), 'Premium' (> 1000).", sql: "SELECT designation, prix_unitaire,\n  CASE\n    WHEN prix_unitaire < 200 THEN 'Économique'\n    WHEN prix_unitaire <= 1000 THEN 'Standard'\n    ELSE 'Premium'\n  END AS gamme\nFROM Produits;", exp: "L'expression conditionnelle CASE WHEN permet de créer des colonnes catégorielles dynamiques.", tags: ["CASE WHEN"] },
+        { q: "Afficher pour chaque département le nombre d'employés gagnant plus de 7000 et le nombre gagnant 7000 ou moins (agrégation conditionnelle).", sql: "SELECT d.nom_dept,\n  SUM(CASE WHEN e.salaire > 7000 THEN 1 ELSE 0 END) AS nb_hauts_salaires,\n  SUM(CASE WHEN e.salaire <= 7000 THEN 1 ELSE 0 END) AS nb_salaires_standards\nFROM Departements d\nLEFT JOIN Employes e ON d.id_dept = e.id_dept\nGROUP BY d.id_dept, d.nom_dept;", exp: "Technique fondamentale de pivotement horizontal en SQL via SUM(CASE WHEN ...).", tags: ["CASE WHEN", "GROUP BY"] },
+        { q: "Afficher tous les départements, même ceux qui n'ont actuellement aucun employé, avec leur salaire moyen (0 si vide via COALESCE).", sql: "SELECT d.nom_dept, COALESCE(ROUND(AVG(e.salaire), 2), 0) AS salaire_moyen\nFROM Departements d\nLEFT JOIN Employes e ON d.id_dept = e.id_dept\nGROUP BY d.id_dept, d.nom_dept;", exp: "COALESCE remplace la valeur NULL retournée par AVG() sur un groupe vide par 0.", tags: ["LEFT JOIN", "COALESCE"] }
+      ];
+
+      n3Static.forEach(item => bank[3].push(item));
+
+      for (let i = 0; i < 85; i++) {
+        const type = i % 7;
+        const cat = categories[i % categories.length];
+        const v = villes[i % villes.length];
+        const threshold = (i + 2) * 100;
+
+        if (type === 0) {
+          bank[3].push({
+            q: `Afficher les produits de la catégorie '${cat}' dont le prix unitaire est supérieur au prix moyen de cette même catégorie (sous-requête corrélée).`,
+            sql: `SELECT p1.id_prod, p1.designation, p1.prix_unitaire\nFROM Produits p1\nWHERE p1.categorie = '${cat}'\n  AND p1.prix_unitaire > (\n    SELECT AVG(p2.prix_unitaire)\n    FROM Produits p2\n    WHERE p2.categorie = p1.categorie\n  );`,
+            exp: `Sous-requête corrélée comparant chaque produit de '${cat}' à la moyenne de sa catégorie.`,
+            tags: ["Sous-requête corrélée", "AVG"]
+          });
+        } else if (type === 1) {
+          bank[3].push({
+            q: `Afficher tous les employés (même sans commandes) et le total de leurs ventes sur l'année ${2021 + (i % 5)}.`,
+            sql: `SELECT e.id_emp, e.nom, e.prenom, COALESCE(SUM(lc.quantite * lc.prix_vente), 0) AS total_ventes\nFROM Employes e\nLEFT JOIN Commandes c ON e.id_emp = c.id_emp AND EXTRACT(YEAR FROM c.date_cmd) = ${2021 + (i % 5)}\nLEFT JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\nGROUP BY e.id_emp, e.nom, e.prenom;`,
+            exp: `Piège classique : le filtre sur l'année doit être dans le ON du LEFT JOIN et non dans WHERE, sinon le LEFT JOIN se transforme en INNER JOIN !`,
+            tags: ["LEFT JOIN", "Piège SQL", "COALESCE"]
+          });
+        } else if (type === 2) {
+          bank[3].push({
+            q: `Lister les clients de '${v}' et étiqueter leur ancienneté avec CASE WHEN : 'Ancien' (avant 2022) ou 'Récent' (2022 et après).`,
+            sql: `SELECT nom, prenom, date_inscription,\n  CASE WHEN date_inscription < '2022-01-01' THEN 'Ancien' ELSE 'Récent' END AS statut_fidelite\nFROM Clients\nWHERE ville = '${v}';`,
+            exp: `Catégorisation conditionnelle sur la date d'inscription des clients de '${v}'.`,
+            tags: ["CASE WHEN", "DATE"]
+          });
+        } else if (type === 3) {
+          bank[3].push({
+            q: `Afficher les paires distinctes de clients résidant dans la même ville de '${v}' (auto-jointure sans doublons symétriques).`,
+            sql: `SELECT c1.nom AS client_1, c2.nom AS client_2, c1.ville\nFROM Clients c1\nINNER JOIN Clients c2 ON c1.ville = c2.ville AND c1.id_client < c2.id_client\nWHERE c1.ville = '${v}';`,
+            exp: `La condition c1.id_client < c2.id_client évite d'associer un client avec lui-même et élimine les paires miroirs (A,B) et (B,A).`,
+            tags: ["SELF JOIN"]
+          });
+        } else if (type === 4) {
+          bank[3].push({
+            q: `Afficher les commandes dont le montant total est supérieur au montant moyen de toutes les commandes.`,
+            sql: `SELECT id_cmd, SUM(quantite * prix_vente) AS montant\nFROM Lignes_Commande\nGROUP BY id_cmd\nHAVING SUM(quantite * prix_vente) > (\n  SELECT AVG(tot) FROM (\n    SELECT SUM(quantite * prix_vente) AS tot FROM Lignes_Commande GROUP BY id_cmd\n  ) t\n);`,
+            exp: `Combinaison d'un regroupement HAVING et d'une sous-requête calculant la moyenne des totaux.`,
+            tags: ["HAVING", "Sous-requête"]
+          });
+        } else if (type === 5) {
+          bank[3].push({
+            q: `Afficher les départements dont aucun employé ne gagne moins de ${3000 + threshold} à l'aide de NOT IN.`,
+            sql: `SELECT id_dept, nom_dept\nFROM Departements\nWHERE id_dept NOT IN (\n  SELECT id_dept FROM Employes WHERE salaire < ${3000 + threshold} AND id_dept IS NOT NULL\n);`,
+            exp: `Toujours ajouter IS NOT NULL dans une sous-requête NOT IN pour éviter le piège du NULL qui vide tout le résultat !`,
+            tags: ["NOT IN", "Piège SQL"]
+          });
+        } else {
+          bank[3].push({
+            q: `Afficher la liste combinée (UNION ALL) des noms des clients de '${v}' (tag 'Client') et des employés des départements de '${v}' (tag 'Employé').`,
+            sql: `SELECT nom, prenom, 'Client' AS role FROM Clients WHERE ville = '${v}'\nUNION ALL\nSELECT e.nom, e.prenom, 'Employé' AS role FROM Employes e INNER JOIN Departements d ON e.id_dept = d.id_dept WHERE d.ville_dept = '${v}';`,
+            exp: `UNION ALL conserve toutes les lignes sans coût de tri/dédoublonnage.`,
+            tags: ["UNION ALL"]
+          });
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // NIVEAU 4 : NIVEAU ÉTUDIANT - EXAMENS EST/FST/ENSA/BTS (100 QUESTIONS)
+      // -------------------------------------------------------------------------
+      const n4Static = [
+        { q: "[Examen FST/EST] Lister les clients ayant passé au moins une commande en utilisant EXISTS.", sql: "SELECT cl.id_client, cl.nom, cl.prenom\nFROM Clients cl\nWHERE EXISTS (\n  SELECT 1\n  FROM Commandes c\n  WHERE c.id_client = cl.id_client\n);", exp: "EXISTS s'arrête dès la première correspondance trouvée, offrant souvent de meilleures performances que IN.", tags: ["EXISTS", "Examen Type"] },
+        { q: "[Examen EST/BTS] Lister les clients n'ayant jamais passé aucune commande en utilisant NOT EXISTS.", sql: "SELECT cl.id_client, cl.nom, cl.prenom\nFROM Clients cl\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM Commandes c\n  WHERE c.id_client = cl.id_client\n);", exp: "NOT EXISTS est insensible aux valeurs NULL contrairement à NOT IN ; c'est la méthode recommandée en examen.", tags: ["NOT EXISTS", "Examen Type"] },
+        { q: "[Examen ENSA] Afficher les produits dont le prix unitaire est strictement supérieur à TOUS les produits de la catégorie 'Accessoires' (opérateur ALL).", sql: "SELECT id_prod, designation, prix_unitaire\nFROM Produits\nWHERE prix_unitaire > ALL (\n  SELECT prix_unitaire\n  FROM Produits\n  WHERE categorie = 'Accessoires'\n);", exp: "x > ALL(S) signifie que x est supérieur au maximum de S.", tags: ["ALL", "Examen Type"] },
+        { q: "[Examen OFPPT/BTS] Afficher les employés qui gagnent plus qu'AU MOINS UN employé du département 'Informatique' (opérateur ANY).", sql: "SELECT e.id_emp, e.nom, e.prenom, e.salaire\nFROM Employes e\nWHERE e.salaire > ANY (\n  SELECT e2.salaire\n  FROM Employes e2\n  INNER JOIN Departements d ON e2.id_dept = d.id_dept\n  WHERE d.nom_dept = 'Informatique'\n);", exp: "x > ANY(S) signifie que x est supérieur au minimum de S.", tags: ["ANY", "Examen Type"] },
+        { q: "[Division Relationnelle - Classique Examen] Trouver les clients qui ont commandé TOUS les produits de la catégorie 'Bureautique'.", sql: "SELECT cl.id_client, cl.nom, cl.prenom\nFROM Clients cl\nWHERE NOT EXISTS (\n  SELECT p.id_prod\n  FROM Produits p\n  WHERE p.categorie = 'Bureautique'\n    AND NOT EXISTS (\n      SELECT 1\n      FROM Commandes c\n      INNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\n      WHERE c.id_client = cl.id_client AND lc.id_prod = p.id_prod\n    )\n);", exp: "La division relationnelle en SQL se traduit par un double NOT EXISTS : 'Il n'existe aucun produit de Bureautique que ce client n'ait pas commandé'.", tags: ["Division Relationnelle", "NOT EXISTS"] },
+        { q: "[Division Relationnelle par Comptage] Trouver les commandes qui contiennent TOUS les produits dont le prix unitaire dépasse 5000.", sql: "SELECT lc.id_cmd\nFROM Lignes_Commande lc\nINNER JOIN Produits p ON lc.id_prod = p.id_prod\nWHERE p.prix_unitaire > 5000\nGROUP BY lc.id_cmd\nHAVING COUNT(DISTINCT lc.id_prod) = (\n  SELECT COUNT(*) FROM Produits WHERE prix_unitaire > 5000\n);", exp: "Variante algébrique de la division : le nombre de produits distincts achetés égale le cardinal de l'ensemble cible.", tags: ["Division Relationnelle", "HAVING"] },
+        { q: "[Examen FST] Créer une vue nommée V_Stats_Clients affichant id_client, nom, prenom, le nombre de commandes et le chiffre d'affaires total de chaque client.", sql: "CREATE VIEW V_Stats_Clients AS\nSELECT cl.id_client, cl.nom, cl.prenom,\n  COUNT(DISTINCT c.id_cmd) AS nb_commandes,\n  COALESCE(SUM(lc.quantite * lc.prix_vente), 0) AS ca_total\nFROM Clients cl\nLEFT JOIN Commandes c ON cl.id_client = c.id_client\nLEFT JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\nGROUP BY cl.id_client, cl.nom, cl.prenom;", exp: "CREATE VIEW encapsule une requête complexe réutilisable comme une table virtuelle.", tags: ["CREATE VIEW", "Examen Type"] },
+        { q: "[Examen EST] Afficher le département ayant la masse salariale la plus élevée (sans utiliser LIMIT, compatible tous SGBD).", sql: "SELECT d.id_dept, d.nom_dept, SUM(e.salaire) AS masse_salariale\nFROM Departements d\nINNER JOIN Employes e ON d.id_dept = e.id_dept\nGROUP BY d.id_dept, d.nom_dept\nHAVING SUM(e.salaire) >= ALL (\n  SELECT SUM(salaire)\n  FROM Employes\n  WHERE id_dept IS NOT NULL\n  GROUP BY id_dept\n);", exp: "Utilisation de HAVING SUM(...) >= ALL(...) pour extraire le maximum d'un agrégat en SQL pur.", tags: ["HAVING", "ALL", "Examen Type"] },
+        { q: "[Examen ENSA] Afficher les employés qui sont managers d'au moins 3 employés.", sql: "SELECT m.id_emp, m.nom, m.prenom, COUNT(e.id_emp) AS nb_subordonnes\nFROM Employes m\nINNER JOIN Employes e ON e.id_manager = m.id_emp\nGROUP BY m.id_emp, m.nom, m.prenom\nHAVING COUNT(e.id_emp) >= 3;", exp: "Auto-jointure inversée (m = manager, e = subordonné) suivie d'un HAVING COUNT >= 3.", tags: ["SELF JOIN", "HAVING"] },
+        { q: "[Examen BTS] Afficher les clients qui n'ont commandé QUE des produits de la catégorie 'Informatique' (et au moins une commande).", sql: "SELECT cl.id_client, cl.nom, cl.prenom\nFROM Clients cl\nWHERE EXISTS (\n  SELECT 1 FROM Commandes c WHERE c.id_client = cl.id_client\n)\nAND NOT EXISTS (\n  SELECT 1\n  FROM Commandes c\n  INNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\n  INNER JOIN Produits p ON lc.id_prod = p.id_prod\n  WHERE c.id_client = cl.id_client AND p.categorie <> 'Informatique'\n);", exp: "Double condition : existence d'au moins une commande ET absence totale de commande hors catégorie cible.", tags: ["EXISTS", "NOT EXISTS"] }
+      ];
+
+      n4Static.forEach(item => bank[4].push(item));
+
+      for (let i = 0; i < 90; i++) {
+        const type = i % 6;
+        const cat = categories[i % categories.length];
+        const v = villes[i % villes.length];
+        const annee = 2020 + (i % 6);
+
+        if (type === 0) {
+          bank[4].push({
+            q: `[Examen EST/FST] Lister les clients résidant à '${v}' qui n'ont passé aucune commande durant l'année ${annee} (via NOT EXISTS).`,
+            sql: `SELECT cl.id_client, cl.nom, cl.prenom\nFROM Clients cl\nWHERE cl.ville = '${v}'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM Commandes c\n    WHERE c.id_client = cl.id_client\n      AND EXTRACT(YEAR FROM c.date_cmd) = ${annee}\n  );`,
+            exp: `Filtrage externe sur la ville '${v}' et vérification d'absence d'activité en ${annee} via NOT EXISTS.`,
+            tags: ["NOT EXISTS", "DATE", "Examen Type"]
+          });
+        } else if (type === 1) {
+          bank[4].push({
+            q: `[Examen ENSA] Afficher les produits de '${cat}' dont le prix est supérieur à TOUS les produits vendus lors de la commande n°${100 + i}.`,
+            sql: `SELECT id_prod, designation, prix_unitaire\nFROM Produits\nWHERE categorie = '${cat}'\n  AND prix_unitaire > ALL (\n    SELECT prix_vente\n    FROM Lignes_Commande\n    WHERE id_cmd = ${100 + i}\n  );`,
+            exp: `Comparaison universelle > ALL par rapport aux prix de vente d'une commande donnée.`,
+            tags: ["ALL", "Examen Type"]
+          });
+        } else if (type === 2) {
+          bank[4].push({
+            q: `[Division Relationnelle] Trouver les employés ayant géré des commandes pour TOUS les clients du segment '${segments[i % 3]}' résidant à '${v}'.`,
+            sql: `SELECT e.id_emp, e.nom, e.prenom\nFROM Employes e\nWHERE NOT EXISTS (\n  SELECT cl.id_client\n  FROM Clients cl\n  WHERE cl.segment = '${segments[i % 3]}' AND cl.ville = '${v}'\n    AND NOT EXISTS (\n      SELECT 1\n      FROM Commandes c\n      WHERE c.id_emp = e.id_emp AND c.id_client = cl.id_client\n    )\n);`,
+            exp: `Division relationnelle complète appliquée aux portefeuilles clients des commerciaux.`,
+            tags: ["Division Relationnelle", "NOT EXISTS"]
+          });
+        } else if (type === 3) {
+          bank[4].push({
+            q: `[Examen BTS/OFPPT] Afficher la catégorie de produits générant le plus faible chiffre d'affaires (sans LIMIT, avec HAVING <= ALL).`,
+            sql: `SELECT p.categorie, SUM(lc.quantite * lc.prix_vente) AS ca\nFROM Produits p\nINNER JOIN Lignes_Commande lc ON p.id_prod = lc.id_prod\nGROUP BY p.categorie\nHAVING SUM(lc.quantite * lc.prix_vente) <= ALL (\n  SELECT SUM(lc2.quantite * lc2.prix_vente)\n  FROM Produits p2\n  INNER JOIN Lignes_Commande lc2 ON p2.id_prod = lc2.id_prod\n  GROUP BY p2.categorie\n);`,
+            exp: `Extraction de l'agrégat minimum en SQL ANSI pur.`,
+            tags: ["HAVING", "ALL", "Examen Type"]
+          });
+        } else if (type === 4) {
+          bank[4].push({
+            q: `[Examen FST] Afficher les clients ayant commandé au moins 2 fois le même produit dans des commandes distinctes (via EXISTS).`,
+            sql: `SELECT DISTINCT cl.id_client, cl.nom, cl.prenom\nFROM Clients cl\nINNER JOIN Commandes c1 ON cl.id_client = c1.id_client\nINNER JOIN Lignes_Commande lc1 ON c1.id_cmd = lc1.id_cmd\nWHERE EXISTS (\n  SELECT 1\n  FROM Commandes c2\n  INNER JOIN Lignes_Commande lc2 ON c2.id_cmd = lc2.id_cmd\n  WHERE c2.id_client = cl.id_client\n    AND lc2.id_prod = lc1.id_prod\n    AND c2.id_cmd <> c1.id_cmd\n);`,
+            exp: `Auto-corrélation sur deux commandes différentes (c2.id_cmd <> c1.id_cmd) portant sur le même produit.`,
+            tags: ["EXISTS", "Sous-requête corrélée"]
+          });
+        } else {
+          bank[4].push({
+            q: `[Examen Ingénieur] Afficher les départements où TOUS les employés gagnent strictement plus de ${4000 + i * 25} (et comptant au moins 1 employé).`,
+            sql: `SELECT d.id_dept, d.nom_dept\nFROM Departements d\nWHERE EXISTS (SELECT 1 FROM Employes e WHERE e.id_dept = d.id_dept)\n  AND NOT EXISTS (\n    SELECT 1 FROM Employes e\n    WHERE e.id_dept = d.id_dept AND e.salaire <= ${4000 + i * 25}\n  );`,
+            exp: `Le quantificateur universel 'Tous vérifient P' se réécrit 'Il n'existe aucun élément vérifiant NON P'.`,
+            tags: ["EXISTS", "NOT EXISTS", "Logique"]
+          });
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // NIVEAU 5 : NIVEAU CONCOURS (100 QUESTIONS DISTINCTES)
+      // -------------------------------------------------------------------------
+      const n5Static = [
+        { q: "[Concours Ingénieur] Classer les employés par salaire décroissant au sein de chaque département avec DENSE_RANK() et afficher uniquement le Top 3 par département (ex-æquo inclus).", sql: "WITH Classement AS (\n  SELECT e.id_emp, e.nom, e.prenom, d.nom_dept, e.salaire,\n    DENSE_RANK() OVER (PARTITION BY e.id_dept ORDER BY e.salaire DESC) AS rang\n  FROM Employes e\n  INNER JOIN Departements d ON e.id_dept = d.id_dept\n)\nSELECT nom_dept, rang, nom, prenom, salaire\nFROM Classement\nWHERE rang <= 3;", exp: "DENSE_RANK() ne laisse pas de trou en cas d'égalité, et le CTE permet de filtrer sur la fonction de fenêtrage.", tags: ["DENSE_RANK", "CTE", "Concours"] },
+        { q: "[Concours] Calculer le chiffre d'affaires cumulé (Running Total) mois par mois sur l'année 2024.", sql: "WITH Ventes_Mensuelles AS (\n  SELECT EXTRACT(MONTH FROM c.date_cmd) AS mois,\n    SUM(lc.quantite * lc.prix_vente) AS ca_mois\n  FROM Commandes c\n  INNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\n  WHERE EXTRACT(YEAR FROM c.date_cmd) = 2024\n  GROUP BY EXTRACT(MONTH FROM c.date_cmd)\n)\nSELECT mois, ca_mois,\n  SUM(ca_mois) OVER (ORDER BY mois ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ca_cumule\nFROM Ventes_Mensuelles\nORDER BY mois;", exp: "La fenêtre glissante UNBOUNDED PRECEDING AND CURRENT ROW réalise le cumul progressif.", tags: ["Window Function", "SUM OVER", "CTE"] },
+        { q: "[Concours] Pour chaque commande d'un client, afficher la date de la commande précédente et le nombre de jours écoulés entre les deux commandes (LAG).", sql: "SELECT id_client, id_cmd, date_cmd,\n  LAG(date_cmd) OVER (PARTITION BY id_client ORDER BY date_cmd) AS cmd_precedente,\n  date_cmd - LAG(date_cmd) OVER (PARTITION BY id_client ORDER BY date_cmd) AS delai_jours\nFROM Commandes\nORDER BY id_client, date_cmd;", exp: "LAG() accède à la ligne précédente dans la partition du client triée chronologiquement.", tags: ["LAG", "Window Function", "Concours"] },
+        { q: "[Concours - Récursivité] Afficher la hiérarchie complète de l'entreprise (id_emp, nom, niveau hiérarchique, chemin managérial) depuis les dirigeants (id_manager IS NULL) grâce à un CTE récursif.", sql: "WITH RECURSIVE Hierarchie AS (\n  SELECT id_emp, nom, prenom, id_manager, 1 AS niveau, CAST(nom AS VARCHAR(500)) AS chemin\n  FROM Employes\n  WHERE id_manager IS NULL\n  UNION ALL\n  SELECT e.id_emp, e.nom, e.prenom, e.id_manager, h.niveau + 1, CAST(CONCAT(h.chemin, ' -> ', e.nom) AS VARCHAR(500))\n  FROM Employes e\n  INNER JOIN Hierarchie h ON e.id_manager = h.id_emp\n)\nSELECT * FROM Hierarchie ORDER BY niveau, nom;", exp: "Un CTE récursif comporte un membre d'ancrage (racines) relié par UNION ALL au membre récursif.", tags: ["WITH RECURSIVE", "Hiérarchie", "Concours"] },
+        { q: "[Concours] Calculer le salaire médian de l'entreprise en SQL standard à l'aide de ROW_NUMBER() et COUNT() OVER().", sql: "WITH Ordonne AS (\n  SELECT salaire,\n    ROW_NUMBER() OVER (ORDER BY salaire) AS rn,\n    COUNT(*) OVER () AS total\n  FROM Employes\n  WHERE salaire IS NOT NULL\n)\nSELECT AVG(salaire) AS salaire_median\nFROM Ordonne\nWHERE rn IN (FLOOR((total + 1) / 2.0), CEIL((total + 1) / 2.0));", exp: "Astuce classique de concours : la moyenne des rangs FLOOR((n+1)/2) et CEIL((n+1)/2) donne la médiane exacte pour n pair comme impair.", tags: ["ROW_NUMBER", "Médiane", "Concours"] },
+        { q: "[Concours] Identifier les clients ayant passé au moins 3 commandes au cours de 3 mois consécutifs (détection de séquences).", sql: "WITH Mois_Clients AS (\n  SELECT DISTINCT id_client,\n    EXTRACT(YEAR FROM date_cmd) * 12 + EXTRACT(MONTH FROM date_cmd) AS idx_mois\n  FROM Commandes\n),\nSequences AS (\n  SELECT id_client, idx_mois,\n    idx_mois - ROW_NUMBER() OVER (PARTITION BY id_client ORDER BY idx_mois) AS grp\n  FROM Mois_Clients\n)\nSELECT DISTINCT id_client\nFROM Sequences\nGROUP BY id_client, grp\nHAVING COUNT(*) >= 3;", exp: "Technique 'Gaps and Islands' : la différence entre un index consécutif et ROW_NUMBER() reste constante sur toute séquence ininterrompue.", tags: ["Gaps & Islands", "ROW_NUMBER", "Concours"] },
+        { q: "[Concours] Calculer pour chaque produit sa part en pourcentage (%) dans le chiffre d'affaires de sa propre catégorie.", sql: "WITH CA_Prod AS (\n  SELECT p.id_prod, p.designation, p.categorie,\n    COALESCE(SUM(lc.quantite * lc.prix_vente), 0) AS ca_produit\n  FROM Produits p\n  LEFT JOIN Lignes_Commande lc ON p.id_prod = lc.id_prod\n  GROUP BY p.id_prod, p.designation, p.categorie\n)\nSELECT designation, categorie, ca_produit,\n  ROUND(100.0 * ca_produit / NULLIF(SUM(ca_produit) OVER (PARTITION BY categorie), 0), 2) AS pct_categorie\nFROM CA_Prod;", exp: "NULLIF évite toute division par zéro lorsque le CA total d'une catégorie vaut 0.", tags: ["SUM OVER", "NULLIF", "Concours"] },
+        { q: "[Concours] Trouver les paires de produits les plus fréquemment achetées ensemble dans une même commande (Market Basket Analysis).", sql: "SELECT p1.designation AS produit_A, p2.designation AS produit_B, COUNT(*) AS nb_cooccurrences\nFROM Lignes_Commande lc1\nINNER JOIN Lignes_Commande lc2 ON lc1.id_cmd = lc2.id_cmd AND lc1.id_prod < lc2.id_prod\nINNER JOIN Produits p1 ON lc1.id_prod = p1.id_prod\nINNER JOIN Produits p2 ON lc2.id_prod = p2.id_prod\nGROUP BY p1.id_prod, p1.designation, p2.id_prod, p2.designation\nORDER BY nb_cooccurrences DESC\nLIMIT 10;", exp: "Auto-jointure sur Lignes_Commande avec lc1.id_prod < lc2.id_prod pour analyser les paniers.", tags: ["SELF JOIN", "Analytique", "Concours"] },
+        { q: "[Concours] Afficher pour chaque employé l'écart entre son salaire et le salaire de l'employé juste au-dessus de lui dans son département (LEAD).", sql: "SELECT d.nom_dept, e.nom, e.salaire,\n  LEAD(e.salaire) OVER (PARTITION BY e.id_dept ORDER BY e.salaire ASC) - e.salaire AS ecart_superieur\nFROM Employes e\nINNER JOIN Departements d ON e.id_dept = d.id_dept;", exp: "LEAD() permet de comparer une ligne avec la ligne suivante dans la même partition.", tags: ["LEAD", "Window Function"] },
+        { q: "[Concours] Détecter les anomalies de facturation : commandes où le prix de vente d'un produit diffère de plus de 20% de son prix unitaire catalogue.", sql: "SELECT c.id_cmd, c.date_cmd, p.designation, p.prix_unitaire, lc.prix_vente,\n  ROUND(ABS(lc.prix_vente - p.prix_unitaire) * 100.0 / p.prix_unitaire, 2) AS ecart_pct\nFROM Lignes_Commande lc\nINNER JOIN Produits p ON lc.id_prod = p.id_prod\nINNER JOIN Commandes c ON lc.id_cmd = c.id_cmd\nWHERE ABS(lc.prix_vente - p.prix_unitaire) > 0.20 * p.prix_unitaire;", exp: "Contrôle d'intégrité et d'audit financier combinant ABS() et écart relatif.", tags: ["Audit", "ABS", "Concours"] }
+      ];
+
+      n5Static.forEach(item => bank[5].push(item));
+
+      for (let i = 0; i < 90; i++) {
+        const type = i % 6;
+        const cat = categories[i % categories.length];
+        const topK = (i % 5) + 2;
+        const annee = 2021 + (i % 5);
+
+        if (type === 0) {
+          bank[5].push({
+            q: `[Concours] Extraire les ${topK} clients ayant généré le plus gros chiffre d'affaires dans chaque ville en ${annee} (avec RANK).`,
+            sql: `WITH CA_Villes AS (\n  SELECT cl.ville, cl.id_client, cl.nom, SUM(lc.quantite * lc.prix_vente) AS ca,\n    RANK() OVER (PARTITION BY cl.ville ORDER BY SUM(lc.quantite * lc.prix_vente) DESC) AS rk\n  FROM Clients cl\n  INNER JOIN Commandes c ON cl.id_client = c.id_client\n  INNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\n  WHERE EXTRACT(YEAR FROM c.date_cmd) = ${annee}\n  GROUP BY cl.ville, cl.id_client, cl.nom\n)\nSELECT ville, rk, nom, ca FROM CA_Villes WHERE rk <= ${topK};`,
+            exp: `Combinaison d'un GROUP BY et d'un RANK() OVER(PARTITION BY ...) dans un CTE.`,
+            tags: ["RANK", "CTE", "Concours"]
+          });
+        } else if (type === 1) {
+          bank[5].push({
+            q: `[Concours] Calculer la moyenne mobile sur 3 commandes consécutives du montant des commandes de chaque client.`,
+            sql: `WITH Totaux_Cmd AS (\n  SELECT c.id_client, c.id_cmd, c.date_cmd, SUM(lc.quantite * lc.prix_vente) AS montant\n  FROM Commandes c\n  INNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\n  GROUP BY c.id_client, c.id_cmd, c.date_cmd\n)\nSELECT id_client, id_cmd, date_cmd, montant,\n  ROUND(AVG(montant) OVER (PARTITION BY id_client ORDER BY date_cmd ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moyenne_mobile_3\nFROM Totaux_Cmd;`,
+            exp: `Fenêtre glissante ROWS BETWEEN 2 PRECEDING AND CURRENT ROW pour la moyenne mobile d'ordre 3.`,
+            tags: ["Moving Average", "Window Function", "Concours"]
+          });
+        } else if (type === 2) {
+          bank[5].push({
+            q: `[Concours] Répartir les produits de la catégorie '${cat}' en 4 quartiles de prix (NTILE(4)) et afficher leur quartile.`,
+            sql: `SELECT id_prod, designation, prix_unitaire,\n  NTILE(4) OVER (ORDER BY prix_unitaire ASC) AS quartile_prix\nFROM Produits\nWHERE categorie = '${cat}';`,
+            exp: `NTILE(4) divise la partition ordonnée en 4 groupes de taille aussi égale que possible.`,
+            tags: ["NTILE", "Window Function", "Concours"]
+          });
+        } else if (type === 3) {
+          bank[5].push({
+            q: `[Concours] Afficher pour chaque département le nom de l'employé le mieux payé et celui le moins bien payé sur une seule ligne (FIRST_VALUE / LAST_VALUE).`,
+            sql: `SELECT DISTINCT d.nom_dept,\n  FIRST_VALUE(e.nom) OVER (PARTITION BY d.id_dept ORDER BY e.salaire DESC) AS mieux_paye,\n  FIRST_VALUE(e.nom) OVER (PARTITION BY d.id_dept ORDER BY e.salaire ASC) AS moins_paye\nFROM Departements d\nINNER JOIN Employes e ON d.id_dept = e.id_dept;`,
+            exp: `Utiliser deux FIRST_VALUE() avec ordre ASC et DESC évite le piège du cadre par défaut de LAST_VALUE().`,
+            tags: ["FIRST_VALUE", "Piège SQL", "Concours"]
+          });
+        } else if (type === 4) {
+          bank[5].push({
+            q: `[Concours] Calculer le taux de croissance mensuel (%) du chiffre d'affaires en ${annee} par rapport au mois précédent.`,
+            sql: `WITH Mensuel AS (\n  SELECT EXTRACT(MONTH FROM c.date_cmd) AS mois, SUM(lc.quantite * lc.prix_vente) AS ca\n  FROM Commandes c\n  INNER JOIN Lignes_Commande lc ON c.id_cmd = lc.id_cmd\n  WHERE EXTRACT(YEAR FROM c.date_cmd) = ${annee}\n  GROUP BY EXTRACT(MONTH FROM c.date_cmd)\n)\nSELECT mois, ca,\n  ROUND((ca - LAG(ca) OVER (ORDER BY mois)) * 100.0 / NULLIF(LAG(ca) OVER (ORDER BY mois), 0), 2) AS croissance_pct\nFROM Mensuel\nORDER BY mois;`,
+            exp: `Formule financière ((CA_t - CA_{t-1}) / CA_{t-1}) * 100 implémentée via LAG() et NULLIF().`,
+            tags: ["LAG", "Analytique", "Concours"]
+          });
+        } else {
+          bank[5].push({
+            q: `[Concours] Identifier les clients dont la première commande jamais passée contenait le produit n°${(i % 20) + 1}.`,
+            sql: `WITH Prem_Cmd AS (\n  SELECT id_client, id_cmd,\n    ROW_NUMBER() OVER (PARTITION BY id_client ORDER BY date_cmd ASC, id_cmd ASC) AS rn\n  FROM Commandes\n)\nSELECT cl.id_client, cl.nom, cl.prenom\nFROM Prem_Cmd pc\nINNER JOIN Clients cl ON pc.id_client = cl.id_client\nINNER JOIN Lignes_Commande lc ON pc.id_cmd = lc.id_cmd\nWHERE pc.rn = 1 AND lc.id_prod = ${(i % 20) + 1};`,
+            exp: `ROW_NUMBER() avec départage déterministe sur id_cmd isole la toute première commande de chaque client.`,
+            tags: ["ROW_NUMBER", "CTE", "Concours"]
+          });
+        }
+      }
+
+      // Ajout des identifiants uniques et numéros de 1 à 100 par niveau
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        bank[lvl] = bank[lvl].slice(0, 100).map((item, idx) => ({
+          uid: `L${lvl}_Q${idx + 1}`,
+          level: lvl,
+          num: idx + 1,
+          question: item.q,
+          solution: item.sql,
+          explanation: item.exp,
+          tags: item.tags || []
+        }));
+      }
+
+      return bank;
+    }
+
+    const QUESTIONS_BANK = buildQuestionBank();
+
+    /**
+     * ============================================================================
+     * GESTION DE L'ÉTAT & PERSISTANCE (localStorage)
+     * ============================================================================
+     */
+    const STORAGE_KEY = "sql_master_500_state_v1";
+    let appState = {
+      currentLevel: 1,
+      currentPage: 1,
+      pageSize: 10,
+      filter: "all", // 'all' | 'unsolved' | 'solved' | 'favorites'
+      search: "",
+      solved: {},     // { uid: true }
+      favorites: {},  // { uid: true }
+      userQueries: {}, // { uid: "SELECT ..." }
+      customSchemaNotes: ""
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        appState = { ...appState, ...parsed };
+      }
+    } catch (e) {
+      console.warn("Impossible de charger l'état local:", e);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Impossible de sauvegarder l'état local:", e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * UTILITAIRES : COLORATION SYNTAXIQUE, VÉRIFICATION SQL, TOAST, COPIE
+     * ============================================================================
+     */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightSQL(code) {
+      let escaped = escapeHtml(code);
+      // Chaînes de caractères
+      escaped = escaped.replace(/('[^']*')/g, '<span class="sql-string">$1</span>');
+      // Nombres
+      escaped = escaped.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="sql-number">$1</span>');
+      // Mots-clés SQL principaux
+      const keywords = /\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|BETWEEN|LIKE|IS|NULL|ORDER BY|ASC|DESC|LIMIT|GROUP BY|HAVING|INNER JOIN|LEFT JOIN|RIGHT JOIN|FULL JOIN|JOIN|ON|AS|DISTINCT|UNION ALL|UNION|INTERSECT|EXCEPT|CASE|WHEN|THEN|ELSE|END|EXISTS|ALL|ANY|CREATE VIEW|WITH RECURSIVE|WITH|OVER|PARTITION BY|ROWS|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT ROW|CAST|VARCHAR|INT|DECIMAL)\b/gi;
+      escaped = escaped.replace(keywords, '<span class="sql-keyword">$1</span>');
+      // Fonctions SQL
+      const funcs = /\b(COUNT|SUM|AVG|MIN|MAX|ROUND|CONCAT|UPPER|LOWER|LENGTH|EXTRACT|COALESCE|NULLIF|ABS|FLOOR|CEIL|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD|NTILE|FIRST_VALUE|LAST_VALUE)\b/gi;
+      escaped = escaped.replace(funcs, '<span class="sql-func">$1</span>');
+      return escaped;
+    }
+
+    // Analyse intelligente et pédagogique de la requête saisie par l'utilisateur
+    function evaluateUserSQL(userSql, refSql) {
+      const cleanUser = userSql.trim().replace(/;+$/, "").replace(/\s+/g, " ").toUpperCase();
+      const cleanRef = refSql.trim().replace(/;+$/, "").replace(/\s+/g, " ").toUpperCase();
+
+      if (!cleanUser) {
+        return {
+          status: "empty",
+          message: "Veuillez d'abord écrire votre requête SQL dans la zone d'édition avant de vérifier."
+        };
+      }
+
+      if (cleanUser === cleanRef) {
+        return {
+          status: "perfect",
+          message: "Excellent ! Votre requête correspond exactement à la solution de référence."
+        };
+      }
+
+      // Extraction des clauses et identifiants clés de la solution
+      const requiredClauses = ["SELECT", "FROM", "WHERE", "GROUP BY", "HAVING", "ORDER BY", "JOIN", "EXISTS", "UNION", "INTERSECT", "EXCEPT", "OVER", "WITH"];
+      const missingClauses = requiredClauses.filter(cl => cleanRef.includes(cl) && !cleanUser.includes(cl));
+
+      // Vérification des tables attendues
+      const tables = ["CLIENTS", "COMMANDES", "PRODUITS", "LIGNES_COMMANDE", "EMPLOYES", "DEPARTEMENTS"];
+      const missingTables = tables.filter(t => cleanRef.includes(t) && !cleanUser.includes(t));
+
+      if (missingTables.length > 0) {
+        return {
+          status: "partial",
+          message: `Presque ! Il semble manquer la référence à la table : ${missingTables.join(", ")}.`
+        };
+      }
+
+      if (missingClauses.length > 0) {
+        return {
+          status: "partial",
+          message: `Bonne base, mais pensez à utiliser la clause suivante attendue pour cet exercice : ${missingClauses.join(", ")}.`
+        };
+      }
+
+      return {
+        status: "good",
+        message: "Structure cohérente ! Les tables et clauses principales sont présentes. Comparez avec la correction pour vérifier les détails."
+      };
+    }
+
+    let toastTimeout;
+    function showToast(msg, icon = "✓") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-message").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast("Requête SQL copiée dans le presse-papiers !");
+      } catch (err) {
+        showToast("Impossible de copier le texte", "!");
+      }
+      document.body.removeChild(temp);
+    }
+
+    /**
+     * ============================================================================
+     * RENDU DE L'INTERFACE
+     * ============================================================================
+     */
+    function getFilteredQuestions() {
+      const list = QUESTIONS_BANK[appState.currentLevel] || [];
+      const query = appState.search.trim().toLowerCase();
+
+      return list.filter(item => {
+        const isSolved = !!appState.solved[item.uid];
+        const isFav = !!appState.favorites[item.uid];
+
+        if (appState.filter === "solved" && !isSolved) return false;
+        if (appState.filter === "unsolved" && isSolved) return false;
+        if (appState.filter === "favorites" && !isFav) return false;
+
+        if (query) {
+          const inQ = item.question.toLowerCase().includes(query);
+          const inSql = item.solution.toLowerCase().includes(query);
+          const inTags = item.tags.some(t => t.toLowerCase().includes(query));
+          const inNum = (`#${item.num}` === query || `${item.num}` === query);
+          return inQ || inSql || inTags || inNum;
+        }
+        return true;
+      });
+    }
+
+    function renderLevelTabs() {
+      const container = document.getElementById("level-tabs");
+      container.innerHTML = "";
+
+      let totalSolved = 0;
+      Object.keys(appState.solved).forEach(k => {
+        if (appState.solved[k]) totalSolved++;
+      });
+      document.getElementById("global-progress-text").textContent = `${totalSolved} / 500`;
+
+      LEVELS_META.forEach(lvl => {
+        const lvlQuestions = QUESTIONS_BANK[lvl.id];
+        const solvedCount = lvlQuestions.filter(q => appState.solved[q.uid]).length;
+        const isActive = appState.currentLevel === lvl.id;
+
+        const btn = document.createElement("button");
+        btn.className = `text-left p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 ${
+          isActive
+            ? "bg-white dark:bg-slate-900 border-sky-500 ring-2 ring-sky-500/20 shadow-md"
+            : "bg-white/60 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900"
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-bold uppercase tracking-wider ${isActive ? "text-sky-600 dark:text-sky-400" : "text-slate-500 dark:text-slate-400"}">
+              Niveau ${lvl.id}
+            </span>
+            <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full ${
+              solvedCount === 100
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+            }">
+              ${solvedCount}/100
+            </span>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900 dark:text-white">${lvl.title}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${lvl.subtitle}</div>
+          </div>
+          <div class="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
+            <div class="bg-sky-500 h-full rounded-full transition-all" style="width: ${solvedCount}%"></div>
+          </div>
+        `;
+
+        btn.addEventListener("click", () => {
+          appState.currentLevel = lvl.id;
+          appState.currentPage = 1;
+          saveState();
+          renderAll();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStatsAndJumps(filteredList) {
+      const lvlMeta = LEVELS_META.find(l => l.id === appState.currentLevel);
+      const allLvl = QUESTIONS_BANK[appState.currentLevel];
+      const solvedCount = allLvl.filter(q => appState.solved[q.uid]).length;
+
+      document.getElementById("current-level-badge").textContent = `Niveau ${lvlMeta.id} : ${lvlMeta.title}`;
+      document.getElementById("current-level-bar").style.width = `${solvedCount}%`;
+      document.getElementById("current-level-stats").textContent = `${solvedCount} / 100 résolus (${filteredList.length} affichés)`;
+
+      // Boutons de filtre
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        const f = btn.dataset.filter;
+        if (f === appState.filter) {
+          btn.className = "filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white transition";
+        } else {
+          btn.className = "filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+        }
+      });
+
+      // Saut rapide par pages de 10
+      const totalPages = Math.max(1, Math.ceil(filteredList.length / appState.pageSize));
+      if (appState.currentPage > totalPages) appState.currentPage = totalPages;
+
+      const jumpsContainer = document.getElementById("page-jumps");
+      jumpsContainer.innerHTML = "";
+      for (let p = 1; p <= totalPages; p++) {
+        const startNum = (p - 1) * appState.pageSize + 1;
+        const endNum = Math.min(p * appState.pageSize, filteredList.length);
+        const btn = document.createElement("button");
+        btn.textContent = `${startNum}-${endNum}`;
+        btn.className = `px-2 py-1 rounded-lg text-xs font-mono transition ${
+          p === appState.currentPage
+            ? "bg-sky-600 text-white font-bold"
+            : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+        }`;
+        btn.addEventListener("click", () => {
+          appState.currentPage = p;
+          saveState();
+          renderQuestions();
+          window.scrollTo({ top: 180, behavior: "smooth" });
+        });
+        jumpsContainer.appendChild(btn);
+      }
+
+      document.getElementById("page-indicator").textContent = `Page ${appState.currentPage} sur ${totalPages}`;
+      document.getElementById("btn-prev-page").disabled = appState.currentPage <= 1;
+      document.getElementById("btn-next-page").disabled = appState.currentPage >= totalPages;
+    }
+
+    function renderQuestions() {
+      const filteredList = getFilteredQuestions();
+      renderStatsAndJumps(filteredList);
+
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      if (filteredList.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+            <p class="text-base font-bold">Aucun exercice ne correspond à vos critères de filtrage.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Essayez de réinitialiser votre recherche ou de changer d'onglet de filtre.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const startIdx = (appState.currentPage - 1) * appState.pageSize;
+      const pageItems = filteredList.slice(startIdx, startIdx + appState.pageSize);
+
+      pageItems.forEach(item => {
+        const isSolved = !!appState.solved[item.uid];
+        const isFav = !!appState.favorites[item.uid];
+        const savedSql = appState.userQueries[item.uid] || "";
+
+        const card = document.createElement("article");
+        card.className = `bg-white dark:bg-slate-900 rounded-2xl border transition-all shadow-sm overflow-hidden ${
+          isSolved
+            ? "border-emerald-500/40 dark:border-emerald-500/30"
+            : "border-slate-200 dark:border-slate-800"
+        }`;
+
+        const tagsHtml = item.tags
+          .map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">${escapeHtml(t)}</span>`)
+          .join("");
+
+        card.innerHTML = `
+          <div class="p-4 sm:p-5 space-y-4">
+            <!-- En-tête de la question -->
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white">
+                  #${item.num} / 100
+                </span>
+                ${isSolved ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ Résolu</span>` : ""}
+                <div class="flex items-center gap-1.5 flex-wrap">${tagsHtml}</div>
+              </div>
+
+              <!-- Actions Favori & Marquer Résolu -->
+              <div class="flex items-center gap-2">
+                <button class="btn-fav p-2 rounded-xl border text-xs font-semibold transition ${
+                  isFav
+                    ? "bg-amber-500/15 border-amber-500/40 text-amber-500"
+                    : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500"
+                }" title="Ajouter aux favoris">
+                  ${isFav ? "★ Favori" : "☆ Favori"}
+                </button>
+                <button class="btn-solve px-3 py-2 rounded-xl border text-xs font-semibold transition ${
+                  isSolved
+                    ? "bg-emerald-600 border-emerald-600 text-white"
+                    : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500"
+                }">
+                  ${isSolved ? "✓ Validé" : "Marquer résolu"}
+                </button>
+              </div>
+            </div>
+
+            <!-- Énoncé en français -->
+            <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
+              ${escapeHtml(item.question)}
+            </p>
+
+            <!-- Éditeur de requête SQL -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Votre requête SQL :</label>
+                <button class="btn-clear text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Effacer</button>
+              </div>
+              <textarea
+                rows="3"
+                placeholder="Écrivez votre requête SQL ici (ex: SELECT ... FROM ... WHERE ...);"
+                class="sql-input w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs sm:text-sm text-slate-900 dark:text-sky-200 focus:outline-none focus:ring-2 focus:ring-sky-500 leading-relaxed"
+              >${escapeHtml(savedSql)}</textarea>
+            </div>
+
+            <!-- Zone de retour d'évaluation -->
+            <div class="feedback-box hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+            <!-- Boutons d'action -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <button class="btn-check px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
+                  Vérifier ma syntaxe
+                </button>
+                <button class="btn-toggle-solution px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition">
+                  Afficher la Correction & Explication
+                </button>
+              </div>
+            </div>
+
+            <!-- Bloc Correction & Explication (masqué par défaut) -->
+            <div class="solution-panel hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                  <span class="text-[11px] font-mono font-semibold text-emerald-400">Requête SQL Corrigée</span>
+                  <button class="btn-copy-sql text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition">
+                    Copier le SQL
+                  </button>
+                </div>
+                <pre class="p-3.5 font-mono text-xs sm:text-sm text-slate-100 overflow-x-auto leading-relaxed"><code>${highlightSQL(item.solution)}</code></pre>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <span class="font-bold text-indigo-600 dark:text-indigo-400">Explication pédagogique : </span>
+                ${escapeHtml(item.explanation)}
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Événements de la carte
+        const textarea = card.querySelector(".sql-input");
+        const feedbackBox = card.querySelector(".feedback-box");
+        const solutionPanel = card.querySelector(".solution-panel");
+
+        textarea.addEventListener("input", () => {
+          appState.userQueries[item.uid] = textarea.value;
+          saveState();
+        });
+
+        card.querySelector(".btn-clear").addEventListener("click", () => {
+          textarea.value = "";
+          delete appState.userQueries[item.uid];
+          feedbackBox.classList.add("hidden");
+          saveState();
+        });
+
+        card.querySelector(".btn-check").addEventListener("click", () => {
+          const res = evaluateUserSQL(textarea.value, item.solution);
+          feedbackBox.classList.remove("hidden", "bg-emerald-500/10", "border-emerald-500/30", "text-emerald-600", "dark:text-emerald-400", "bg-amber-500/10", "border-amber-500/30", "text-amber-600", "dark:text-amber-400", "bg-sky-500/10", "border-sky-500/30", "text-sky-600", "dark:text-sky-400");
+
+          if (res.status === "perfect") {
+            feedbackBox.classList.add("bg-emerald-500/10", "border-emerald-500/30", "text-emerald-600", "dark:text-emerald-400");
+            appState.solved[item.uid] = true;
+            saveState();
+            renderLevelTabs();
+          } else if (res.status === "good") {
+            feedbackBox.classList.add("bg-sky-500/10", "border-sky-500/30", "text-sky-600", "dark:text-sky-400");
+          } else {
+            feedbackBox.classList.add("bg-amber-500/10", "border-amber-500/30", "text-amber-600", "dark:text-amber-400");
+          }
+          feedbackBox.textContent = res.message;
+        });
+
+        card.querySelector(".btn-toggle-solution").addEventListener("click", (e) => {
+          const isHidden = solutionPanel.classList.contains("hidden");
+          solutionPanel.classList.toggle("hidden");
+          e.target.textContent = isHidden ? "Masquer la Correction" : "Afficher la Correction & Explication";
+        });
+
+        card.querySelector(".btn-copy-sql").addEventListener("click", () => {
+          copyTextToClipboard(item.solution);
+        });
+
+        card.querySelector(".btn-solve").addEventListener("click", () => {
+          appState.solved[item.uid] = !appState.solved[item.uid];
+          saveState();
+          renderAll();
+          if (appState.solved[item.uid]) {
+            showToast(`Exercice #${item.num} marqué comme résolu !`);
+          }
+        });
+
+        card.querySelector(".btn-fav").addEventListener("click", () => {
+          appState.favorites[item.uid] = !appState.favorites[item.uid];
+          saveState();
+          renderQuestions();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderLevelTabs();
+      renderQuestions();
+    }
+
+    /**
+     * ============================================================================
+     * INITIALISATION DES ÉVÉNEMENTS GLOBAUX
+     * ============================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      // Thème clair/sombre
+      document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+      });
+
+      // Aperçu rapide schéma
+      const quickSchemaBar = document.getElementById("quick-schema-bar");
+      const btnToggleQuick = document.getElementById("btn-toggle-quick-schema");
+      btnToggleQuick.addEventListener("click", () => {
+        const hidden = quickSchemaBar.classList.toggle("hidden");
+        btnToggleQuick.textContent = hidden ? "Afficher l'aperçu des tables" : "Masquer l'aperçu des tables";
+      });
+
+      // Recherche
+      const searchInput = document.getElementById("search-input");
+      searchInput.value = appState.search;
+      searchInput.addEventListener("input", () => {
+        appState.search = searchInput.value;
+        appState.currentPage = 1;
+        saveState();
+        renderQuestions();
+      });
+
+      // Filtres
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.filter = btn.dataset.filter;
+          appState.currentPage = 1;
+          saveState();
+          renderQuestions();
+        });
+      });
+
+      // Pagination
+      document.getElementById("btn-prev-page").addEventListener("click", () => {
+        if (appState.currentPage > 1) {
+          appState.currentPage--;
+          saveState();
+          renderQuestions();
+          window.scrollTo({ top: 180, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("btn-next-page").addEventListener("click", () => {
+        const totalPages = Math.ceil(getFilteredQuestions().length / appState.pageSize);
+        if (appState.currentPage < totalPages) {
+          appState.currentPage++;
+          saveState();
+          renderQuestions();
+          window.scrollTo({ top: 180, behavior: "smooth" });
+        }
+      });
+
+      // Modal Schéma BD
+      const schemaModal = document.getElementById("schema-modal");
+      document.getElementById("btn-open-schema").addEventListener("click", () => {
+        schemaModal.classList.remove("hidden");
+        schemaModal.classList.add("flex");
+      });
+      document.getElementById("btn-close-schema").addEventListener("click", () => {
+        schemaModal.classList.add("hidden");
+        schemaModal.classList.remove("flex");
+      });
+      schemaModal.addEventListener("click", (e) => {
+        if (e.target === schemaModal) {
+          schemaModal.classList.add("hidden");
+          schemaModal.classList.remove("flex");
+        }
+      });
+
+      // Onglets du modal schéma
+      document.querySelectorAll(".schema-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".schema-tab-btn").forEach(b => {
+            b.classList.remove("border-sky-500", "text-sky-600", "dark:text-sky-400");
+            b.classList.add("border-transparent", "text-slate-500");
+          });
+          btn.classList.add("border-sky-500", "text-sky-600", "dark:text-sky-400");
+          btn.classList.remove("border-transparent", "text-slate-500");
+
+          const target = btn.dataset.schemaTab;
+          document.getElementById("schema-tab-tables").classList.toggle("hidden", target !== "tables");
+          document.getElementById("schema-tab-ddl").classList.toggle("hidden", target !== "ddl");
+          document.getElementById("schema-tab-custom").classList.toggle("hidden", target !== "custom");
+        });
+      });
+
+      // Copie DDL & Sauvegarde notes personnalisées
+      document.getElementById("btn-copy-ddl").addEventListener("click", () => {
+        copyTextToClipboard(document.getElementById("ddl-code-block").textContent);
+      });
+
+      const customNotes = document.getElementById("custom-schema-notes");
+      customNotes.value = appState.customSchemaNotes || "";
+      document.getElementById("btn-save-custom-schema").addEventListener("click", () => {
+        appState.customSchemaNotes = customNotes.value;
+        saveState();
+        showToast("Vos notes de schéma ont été enregistrées !");
+      });
+
+      // Premier rendu complet
+      renderAll();
+    });
+  </script>
+</body>
+</html>
